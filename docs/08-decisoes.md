@@ -25,8 +25,9 @@ Formato: decisão, contexto, motivo e status. Atualize este arquivo sempre que a
 | D19 | Seguir **fielmente** as recomendações oficiais (Calendário 2026, Regras de entrada de dados do PNI, normas do MS): onde nossa escolha divergir, vale a fonte oficial, citada no banco (`fonte_regra`) e na doc | ✅ Decidido (Duda) | 25/11/2026 |
 | D20 | **Lembretes (RF19) entram no piloto**, mostrados **no app** (sino), calculados na hora a partir da situação vacinal e das campanhas vigentes, **sem push** e **sem gravar nada** | ✅ Entrada no piloto decidida (Adan); regras revistas pela D21 (janela de "em breve" de 7 dias) | 25/11/2026 |
 | D21 | **Lembretes e elegibilidade em campanha seguem o PNI e o Ministério da Saúde**, não escolhas nossas: lembrete de campanha só para quem está na faixa etária e, em campanha **seletiva**, tem dose a fazer de vacina da campanha; dose atrasada lembra até a idade máxima oficial; dose sem a anterior não lembra (lembra a anterior); nome da dose pela RNDS; "em breve" só até 7 dias antes | ✅ Decidido (Adan) | 25/11/2026 |
-| D22 | **Canal de ouvidoria (RF23) e carteira de vacinação em PDF (RF09) entram no piloto**, disponíveis **só para quem entrou com login gov.br**; quem entrou com e-mail comum não tem acesso | ✅ Decidido (Duda) | 25/11/2026 |
+| D22 | **Canal de ouvidoria (RF23) e carteira de vacinação em PDF (RF09) entram no piloto**, disponíveis **só para quem entrou com login gov.br**; quem entrou com e-mail comum não tem acesso | ✅ Decidido (Duda); **a parte da ouvidoria foi revogada pela D27** (29/11/2026) | 25/11/2026 |
 | D23 | **Modo visitante e tela "Entrar como" na demonstração**: mapa, unidades, campanhas e conteúdo educativo abrem sem login; o resto pede login. Na demonstração, a entrada é uma lista de pessoas fictícias, como no protótipo do Conecta | ✅ Decidido (Duda) | 25/11/2026 |
+| D27 | **Ouvidoria para qualquer login (gov.br e e-mail)**, como no pop-up do Figma. Revoga a parte de ouvidoria da D22; a carteira em PDF continua só com gov.br | ✅ Decidido (Duda) | 29/11/2026 |
 | D24 | **Contrato `v0.9.0` (visão por vacina + `SCR-06`), regras `IN-2026` (dT 10 anos periódica, Hepatite B ≥ 7 anos nunca atrasada, Influenza fora da situação vacinal) e corte LGPD aos 18 anos para dependentes** | ✅ Decidido | 25/11/2026 |
 
 ## Detalhes
@@ -137,6 +138,8 @@ Formato: decisão, contexto, motivo e status. Atualize este arquivo sempre que a
 **Como fica na API:** contrato 0.8.0.
 
 ### D22 · Ouvidoria e carteira em PDF só com login gov.br
+> **Mudou em 29/11/2026 (D27):** a ouvidoria passou a valer para qualquer login. O que segue sobre a carteira em PDF continua valendo.
+
 **Decisão (Duda, 25/11/2026):** o **canal de ouvidoria** (RF23) e a **carteira de vacinação em PDF** (RF09) entram no piloto. Os dois só ficam disponíveis para quem entrou no Conecta Recife com **login gov.br**. Quem entrou com e-mail comum (ou outra forma) continua vendo a situação vacinal, o mapa, os lembretes e as campanhas, mas não acessa a ouvidoria nem baixa a carteira.
 **Motivo:** a carteira é um documento com dados de saúde, e a ouvidoria envolve uma reclamação contra a unidade; os dois pedem identidade confirmada. O gov.br é a identidade verificada que o Conecta já aceita ([14](14-integracao-conecta-recife.md) §5).
 **Como fica na API (contrato 0.7.0):** `GET /v1/eu` diz como a pessoa entrou (`metodoLogin`: `GOV_BR`, `EMAIL` ou `OUTRO`) e o que ela pode usar (`recursos.carteiraPdf`, `recursos.ouvidoria`). `GET /v1/pessoas/{idPessoa}/carteira.pdf` e `GET /v1/ouvidoria` respondem **403** com `type` `/problemas/login-gov-br-necessario` para quem não entrou com gov.br. A carteira vale para a própria pessoa e para os dependentes, como o resto da API.
@@ -157,4 +160,10 @@ Formato: decisão, contexto, motivo e status. Atualize este arquivo sempre que a
 - **Visão por vacina (`SCR-02`, `SCR-04`, `SCR-05`, `SCR-06`):** `SituacaoVacinal` inclui `vacinas[]`, `resumoVacinas` (sem contar `PRAZO_ENCERRADO`), `vacinaDestaqueHome` (só `AINDA_POSSO_TOMAR`, mais antiga) e `dataUltimaSincronizacao` (`importacao_dados`); novo endpoint `GET /v1/pessoas/{idPessoa}/vacinas/{idVacina}`; `Unidade` passa a expor `telefone` e `horarioFuncionamento` já na listagem `/v1/unidades`, com filtro opcional `?somenteDisponiveis=true`.
 - **LGPD/ECA para dependentes:** o vínculo em `pessoa_responsavel` encerra o acesso do responsável automaticamente quando o dependente completa **18 anos** (salvo parentesco `CURADOR`/`TUTOR`). Referência oficial do MS (Caderneta Digital da Criança / Meu SUS Digital): conta `gov.br` **Prata ou Ouro** com 2FA para acesso a dados sensíveis e de dependentes.
 
-
+### D27 · Ouvidoria para qualquer login (gov.br e e-mail)
+**Decisão (Duda, 29/11/2026):** a ouvidoria (RF23) fica disponível para **quem entrou com gov.br e para quem entrou com e-mail** (ou outra forma), como no pop-up "Como atualizar sua carteira" do Figma. **Revoga a parte de ouvidoria da D22.**
+- **O que continua igual:** a **carteira em PDF** segue só com login gov.br (D22). A ouvidoria continua exigindo login: no modo visitante não aparece (D23). Os canais são os mesmos (0800 281 1520, ConectaZap (81) 9117-1407 e OuvSUS 136), e o app só mostra os canais, não registra a manifestação (RNF05).
+- **Motivo:** seguir o pop-up do Figma, que oferece a ouvidoria a todos. A API só mostra os canais públicos da ouvidoria; ela não registra manifestação nem devolve dado de saúde.
+- **Descartado:** a sugestão de uma revisão anterior de mostrar para quem entra com e-mail só "leve o cartão à UBS" e o 136.
+- **Pop-up "Como atualizar sua carteira" (D26, PR #28):** fica igual para os dois logins, com os links da ouvidoria. Isso responde o **[pendente]** da D26 ("como o pop-up fica para quem entrou com e-mail").
+- **Como fica na API (contrato 0.11.0):** `GET /v1/ouvidoria` responde 200 para qualquer pessoa logada (antes, 403 `/problemas/login-gov-br-necessario` para quem não era gov.br). Em `GET /v1/eu`, `recursos.ouvidoria` vem sempre `true`; `recursos.carteiraPdf` continua `true` só com gov.br.

@@ -19,6 +19,7 @@ import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMock
 import org.springframework.boot.test.system.CapturedOutput;
 import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.test.web.servlet.MockMvc;
+import java.util.List;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 
 /** Autenticação (token falso do perfil test), autorização, erros e privacidade dos logs. */
@@ -210,12 +211,12 @@ class ApiTest extends BancoDeTeste {
                 .andExpect(jsonPath("$.pessoa.id").value(4))
                 .andExpect(jsonPath("$.metodoLogin").value("EMAIL"))
                 .andExpect(jsonPath("$.recursos.carteiraPdf").value(false))
-                .andExpect(jsonPath("$.recursos.ouvidoria").value(false));
+                .andExpect(jsonPath("$.recursos.ouvidoria").value(true));
     }
 
     @Test
-    void carteiraPdfEOuvidoriaSoComLoginGovBr() throws Exception {
-        for (String caminho : new String[] {"/v1/ouvidoria", "/v1/pessoas/4/carteira.pdf", "/v1/pessoas/5/carteira.pdf"}) {
+    void carteiraPdfSoComLoginGovBr() throws Exception {
+        for (String caminho : new String[] {"/v1/pessoas/4/carteira.pdf", "/v1/pessoas/5/carteira.pdf"}) {
             mvc.perform(comTokenEmail(get(caminho), 4)).andExpect(status().isForbidden())
                     .andExpect(content().contentTypeCompatibleWith("application/problem+json"))
                     .andExpect(jsonPath("$.type").value("/problemas/login-gov-br-necessario"))
@@ -225,10 +226,19 @@ class ApiTest extends BancoDeTeste {
         // O teste de login vem antes do acesso: com e-mail, até pessoa sem vínculo dá o mesmo 403
         mvc.perform(comTokenEmail(get("/v1/pessoas/48/carteira.pdf"), 4)).andExpect(status().isForbidden())
                 .andExpect(jsonPath("$.type").value("/problemas/login-gov-br-necessario"));
-        mvc.perform(comToken(get("/v1/ouvidoria"), 4)).andExpect(status().isOk())
-                .andExpect(jsonPath("$.canais[0].telefone").value("0800 281 1520"))
-                .andExpect(jsonPath("$.canais[1].whatsapp").value("(81) 9117-1407"))
-                .andExpect(jsonPath("$.canais[2].telefone").value("136"));
+    }
+
+    /** D27: a ouvidoria vale para gov.br e para e-mail; sem login continua 401. */
+    @Test
+    void ouvidoriaParaQualquerLogin() throws Exception {
+        for (MockHttpServletRequestBuilder req : List.of(comToken(get("/v1/ouvidoria"), 4),
+                comTokenEmail(get("/v1/ouvidoria"), 4))) {
+            mvc.perform(req).andExpect(status().isOk())
+                    .andExpect(jsonPath("$.canais[0].telefone").value("0800 281 1520"))
+                    .andExpect(jsonPath("$.canais[1].whatsapp").value("(81) 9117-1407"))
+                    .andExpect(jsonPath("$.canais[2].telefone").value("136"));
+        }
+        mvc.perform(get("/v1/ouvidoria")).andExpect(status().isUnauthorized());
     }
 
     @Test

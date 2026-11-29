@@ -61,10 +61,9 @@ public class MinhaVacinacaoController {
                 .body(carteira.gerar(idPessoa));
     }
 
-    /** Canais da ouvidoria (RF23): só com login gov.br (D22). */
+    /** Canais da ouvidoria (RF23): qualquer login, gov.br ou e-mail (D27). Sem login, o filtro dá 401. */
     @GetMapping("/ouvidoria")
     public Respostas.Ouvidoria ouvidoria() {
-        acesso.exigirLoginGovBr();
         return ouvidoria.ouvidoria();
     }
 

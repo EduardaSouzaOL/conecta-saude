@@ -2,6 +2,16 @@
 
 Histórico de versões de [`contrato/openapi.yaml`](../contrato/openapi.yaml). Mudança que quebra compatibilidade sobe a versão em `info.version` e é descrita aqui. Quem mantém: agente `contrato-api` ([15](15-proposta-agentes-implementacao.md), seção 2).
 
+## 0.11.0 · 29/11/2026 · ouvidoria para qualquer login (D27)
+
+**Mudança compatível.** Nenhum campo, enum ou endpoint foi removido; só o acesso ficou mais aberto.
+
+- `GET /v1/ouvidoria` responde **200** para qualquer pessoa logada, com gov.br, e-mail ou outra forma. Antes respondia 403 `/problemas/login-gov-br-necessario` para quem não era gov.br; esse 403 saiu do endpoint. Sem login continua 401 (D23).
+- `GET /v1/eu`: `recursos.ouvidoria` vem sempre `true`. O exemplo `loginComEmail` passa a trazer `ouvidoria: true`.
+- A carteira em PDF não muda: continua só com gov.br (D22), com o mesmo 403.
+- Nova tag `Ouvidoria`; a tag `Só com login gov.br` fica só com a carteira em PDF.
+- O front precisa regerar os tipos e tirar o bloqueio de e-mail da tela de ouvidoria.
+
 ## 0.10.0 · 29/11/2026 · identidade do registro vem da fonte
 
 **Mudança que quebra compatibilidade.** Um registro vindo direto da RNDS não tem id no banco do módulo e era descartado pelo cálculo.

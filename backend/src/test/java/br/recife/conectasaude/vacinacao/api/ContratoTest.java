@@ -145,7 +145,7 @@ class ContratoTest extends BancoDeTeste {
         assertConformeSchema(real, "Eu");
         assertThat(real).isEqualTo(exemplo("/v1/eu", "responsavelComUmFilho"));
 
-        // D22: a mesma pessoa logada com e-mail não tem carteira em PDF nem ouvidoria
+        // D22/D27: a mesma pessoa logada com e-mail não tem carteira em PDF, mas tem ouvidoria
         JsonNode comEmail = chamarComToken("/v1/eu", "dev-pessoa-4-email");
         assertConformeSchema(comEmail, "Eu");
         JsonNode exEmail = exemplo("/v1/eu", "loginComEmail");
@@ -166,6 +166,8 @@ class ContratoTest extends BancoDeTeste {
         JsonNode real = chamar("/v1/ouvidoria", 4);
         assertConformeSchema(real, "Ouvidoria");
         assertThat(real).isEqualTo(exemplo("/v1/ouvidoria", "padrao"));
+        // D27: com e-mail a resposta é a mesma
+        assertThat(chamarComToken("/v1/ouvidoria", "dev-pessoa-4-email")).isEqualTo(real);
     }
 
     /** O 403 de login gov.br é igual ao exemplo do contrato (D22). */
@@ -173,7 +175,7 @@ class ContratoTest extends BancoDeTeste {
     void erroDeLoginGovBrBateComOExemplo() throws Exception {
         JsonNode esperado = contrato.path("components").path("examples").path("LoginGovBrNecessario").path("value");
         assertThat(esperado.isMissingNode()).isFalse();
-        for (String caminho : List.of("/v1/ouvidoria", "/v1/pessoas/4/carteira.pdf")) {
+        for (String caminho : List.of("/v1/pessoas/4/carteira.pdf")) {
             ObjectNode real = (ObjectNode) chamarComToken(caminho, "dev-pessoa-4-email");
             assertConformeSchema(real, "Problema");
             real.remove("instance"); // o Spring acrescenta o caminho chamado; o exemplo não traz

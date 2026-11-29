@@ -43,7 +43,7 @@ public class TratadorDeErros {
                 "Você só pode ver os seus dados e os das pessoas que estão sob a sua responsabilidade.");
     }
 
-    /** D22: carteira em PDF e ouvidoria só com login gov.br. */
+    /** D22: carteira em PDF só com login gov.br. */
     @ExceptionHandler(LoginGovBrNecessarioException.class)
     ResponseEntity<ProblemDetail> loginGovBrNecessario() {
         ResponseEntity<ProblemDetail> resposta = problema(HttpStatus.FORBIDDEN, "Login gov.br necessário",

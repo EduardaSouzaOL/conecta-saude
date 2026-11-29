@@ -1,10 +1,10 @@
 openapi: 3.1.0
 info:
   title: Minha vacinação · API do ConectaSaúde Recife
-  version: 0.10.0
+  version: 0.11.0
   summary: Situação vacinal, histórico de doses, lembretes, unidades, campanhas e vacinas para o módulo "Minha vacinação" do Conecta Recife.
   description: |
-    Contrato **v0.10.0** do microsserviço do módulo "Minha vacinação" (decisão D14). É a fonte de verdade
+    Contrato **v0.11.0** do microsserviço do módulo "Minha vacinação" (decisão D14). É a fonte de verdade
     para o backend (Spring Boot) e para o front web (React + TypeScript, D12/D15).
 
     Regras que valem para toda a API:
@@ -27,10 +27,12 @@ info:
       só enquanto a dose está dentro da idade oficial; lembrete de campanha (e `elegivel`) só para
       quem está na faixa etária da campanha e, se a campanha é seletiva, tem dose a fazer de uma
       vacina dela. Nome da dose (`nomeDose`) pela descrição oficial da RNDS (BRDose).
-    - **Carteira em PDF e ouvidoria só com login gov.br (D22):** `GET /v1/pessoas/{idPessoa}/carteira.pdf`
-      e `GET /v1/ouvidoria` respondem 403 (`/problemas/login-gov-br-necessario`) para quem entrou no
-      Conecta com e-mail ou outra forma. `GET /v1/eu` diz como a pessoa entrou (`metodoLogin`) e o
-      que ela pode usar (`recursos`), para o front decidir o que mostrar.
+    - **Carteira em PDF só com login gov.br (D22):** `GET /v1/pessoas/{idPessoa}/carteira.pdf`
+      responde 403 (`/problemas/login-gov-br-necessario`) para quem entrou no Conecta com e-mail ou
+      outra forma. `GET /v1/eu` diz como a pessoa entrou (`metodoLogin`) e o que ela pode usar
+      (`recursos`), para o front decidir o que mostrar.
+    - **Ouvidoria para qualquer login (D27):** `GET /v1/ouvidoria` vale para quem entrou com gov.br,
+      com e-mail ou de outra forma. Continua exigindo login (no modo visitante não aparece, D23).
     - A pessoa logada só acessa os próprios dados e os dos dependentes vinculados a ela
       (`pessoa_responsavel`, com corte automático aos 18 anos pela LGPD/ECA, salvo `CURADOR`/`TUTOR`, D24).
       Outra pessoa devolve **403**.
@@ -75,7 +77,9 @@ tags:
   - name: Vacinas
     description: Catálogo de vacinas e doenças que elas previnem (RF22)
   - name: Só com login gov.br
-    description: Carteira de vacinação em PDF (RF09) e canal de ouvidoria (RF23), só para quem entrou com gov.br (D22)
+    description: Carteira de vacinação em PDF (RF09), só para quem entrou com gov.br (D22)
+  - name: Ouvidoria
+    description: Canal de ouvidoria (RF23), para qualquer pessoa logada (D27)
 
 paths:
   /v1/eu:
@@ -88,7 +92,8 @@ paths:
         (RF01, RF02). É o ponto de entrada do módulo: o front usa os ids daqui nas outras chamadas.
 
         Também diz como a pessoa entrou no Conecta (`metodoLogin`) e o que ela pode usar
-        (`recursos`, D22): a carteira em PDF e a ouvidoria só ficam disponíveis com login gov.br.
+        (`recursos`): a carteira em PDF só fica disponível com login gov.br (D22); a ouvidoria vale
+        para qualquer login (D27).
       responses:
         '200':
           description: Pessoa logada e dependentes
@@ -115,7 +120,7 @@ paths:
                       carteiraPdf: true
                       ouvidoria: true
                 loginComEmail:
-                  summary: A mesma Valentina, mas entrou com e-mail (sem carteira em PDF e sem ouvidoria)
+                  summary: A mesma Valentina, mas entrou com e-mail (sem carteira em PDF, com ouvidoria)
                   value:
                     pessoa:
                       id: 4
@@ -130,7 +135,7 @@ paths:
                     metodoLogin: EMAIL
                     recursos:
                       carteiraPdf: false
-                      ouvidoria: false
+                      ouvidoria: true
         '401':
           $ref: '#/components/responses/NaoAutenticado'
         '404':
@@ -1367,16 +1372,16 @@ paths:
           $ref: '#/components/responses/NaoAutenticado'
   /v1/ouvidoria:
     get:
-      tags: [Só com login gov.br]
+      tags: [Ouvidoria]
       operationId: obterOuvidoria
-      summary: Canais de ouvidoria (só com login gov.br)
+      summary: Canais de ouvidoria (qualquer login)
       description: |
         Canais de ouvidoria para quando a unidade de saúde se recusa a atualizar (transcrever) a
-        caderneta ou há outro problema no atendimento de vacinação (RF23, D22). O texto e os canais vêm
+        caderneta ou há outro problema no atendimento de vacinação (RF23, D27). O texto e os canais vêm
         prontos; o front mostra sem mudar a redação.
 
-        - **Só com login gov.br:** quem entrou com e-mail ou outra forma recebe **403**
-          `/problemas/login-gov-br-necessario` (D22).
+        - **Qualquer login (D27):** vale para quem entrou com gov.br, com e-mail ou de outra forma.
+          Até a v0.10.0 era só com gov.br (D22) e respondia 403 para os outros logins.
         - Canais (confirmados em 25/11/2026): Ouvidoria Municipal de Saúde do Recife (0800 281 1520),
           WhatsApp ConectaZap ((81) 9117-1407, opção Atendimento e depois Ouvidoria SUS) e
           Ouvidoria-Geral do SUS (OuvSUS, 136).
@@ -1415,15 +1420,6 @@ paths:
                     avisos: []
         '401':
           $ref: '#/components/responses/NaoAutenticado'
-        '403':
-          description: Sem login gov.br
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problema'
-              examples:
-                semGovBr:
-                  $ref: '#/components/examples/LoginGovBrNecessario'
 
 components:
   examples:
@@ -1570,14 +1566,14 @@ components:
     MetodoLogin:
       type: string
       description: |
-        Como a pessoa entrou no Conecta Recife (D22). `GOV_BR`: conta gov.br. `EMAIL`: e-mail e
+        Como a pessoa entrou no Conecta Recife (D22). Hoje só decide a carteira em PDF. `GOV_BR`: conta gov.br. `EMAIL`: e-mail e
         senha do Conecta. `OUTRO`: qualquer outra forma (ex.: rede social). **[provisório]** O nível
         da conta gov.br (bronze, prata, ouro) ainda não é considerado.
       enum: [GOV_BR, EMAIL, OUTRO]
 
     Recursos:
       type: object
-      description: O que a pessoa logada pode usar, conforme o método de login (D22)
+      description: O que a pessoa logada pode usar, conforme o método de login (D22, D27)
       required: [carteiraPdf, ouvidoria]
       properties:
         carteiraPdf:
@@ -1585,7 +1581,7 @@ components:
           description: '`true` só com login gov.br: pode baixar `GET /v1/pessoas/{idPessoa}/carteira.pdf`'
         ouvidoria:
           type: boolean
-          description: '`true` só com login gov.br: pode ver `GET /v1/ouvidoria`'
+          description: '`true` para qualquer login (D27): pode ver `GET /v1/ouvidoria`. Até a v0.10.0 era `true` só com gov.br.'
 
     ListaPessoasDemo:
       type: object

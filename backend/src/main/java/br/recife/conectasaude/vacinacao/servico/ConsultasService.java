@@ -68,9 +68,10 @@ public class ConsultasService {
                 .map(v -> new Respostas.Dependente(SituacaoVacinalService.Mapeamento.pessoa(v.getDependente()),
                         v.getParentesco()))
                 .toList();
-        boolean govBr = metodoLogin == MetodoLogin.GOV_BR;
+        // Carteira em PDF só com gov.br (D22); ouvidoria para qualquer login (D27)
+        boolean carteiraPdf = metodoLogin == MetodoLogin.GOV_BR;
         return new Respostas.Eu(SituacaoVacinalService.Mapeamento.pessoa(eu), dependentes, metodoLogin.name(),
-                new Respostas.Recursos(govBr, govBr));
+                new Respostas.Recursos(carteiraPdf, true));
     }
 
     public Respostas.ListaUnidades unidades(Integer idVacina, Double lat, Double lng) {
