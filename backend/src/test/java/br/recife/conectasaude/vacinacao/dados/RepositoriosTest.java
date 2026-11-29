@@ -56,7 +56,7 @@ class RepositoriosTest extends BancoDeTeste {
         assertThat(maisRecente.getImunobiologico().getVacina().getNome()).isEqualTo("Rotavírus humano");
         assertThat(maisRecente.getDoseEsquema().getId()).isEqualTo(15);
         assertThat(maisRecente.getFabricante().getCodigoRnds()).isEqualTo("27880");
-        assertThat(maisRecente.getUnidade().getNome()).isEqualTo("USF Fictícia Afogados");
+        assertThat(maisRecente.getUnidade().getNome()).isEqualTo("USF Vila São Miguel Marrom Glace");
         assertThat(maisRecente.isFontePrimaria()).isTrue();
     }
 
@@ -92,7 +92,7 @@ class RepositoriosTest extends BancoDeTeste {
         assertThat(vipR1.getIdadeMaximaDias()).isEqualTo(1825);
         assertThat(vipR1.getFonteRegra()).startsWith("[PNI-REG]").contains("VIP R1");
         DoseEsquema dT = doses.findById(33).orElseThrow();
-        assertThat(dT.getIntervaloAposAnteriorDias()).isEqualTo(3653);
+        assertThat(dT.getIntervaloAposAnteriorDias()).isEqualTo(3652);
         assertThat(dT.getIntervaloMinimoPeriodo()).isEqualTo("P10Y");
         assertThat(dT.getEsquema().getTipoEsquema()).isEqualTo("PERIODICA");
         assertThat(dT.getEsquema().getPeriodicidadeTexto()).isEqualTo("Reforço a cada 10 anos");
@@ -112,9 +112,9 @@ class RepositoriosTest extends BancoDeTeste {
 
     @Test
     void unidadesECampanhas() {
-        assertThat(unidades.findByPossuiSalaVacinaTrueOrderById()).hasSize(12);
-        assertThat(unidades.findByCnes("9987676")).get().extracting(UnidadeSaude::getNome)
-                .isEqualTo("USF Fictícia Ibura");
+        assertThat(unidades.findByPossuiSalaVacinaTrueOrderById()).hasSize(131); // 130 reais + a maternidade fictícia
+        assertThat(unidades.findByCnes("3569349")).get().extracting(UnidadeSaude::getNome)
+                .isEqualTo("USF Água Viva");
         assertThat(unidadeVacinas.findByIdUnidadeOrderByIdVacina(8))
                 .filteredOn(uv -> uv.getIdVacina() == 4).singleElement()
                 .extracting(UnidadeVacina::getDisponibilidade).isEqualTo("INDISPONIVEL");

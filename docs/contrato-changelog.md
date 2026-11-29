@@ -2,6 +2,17 @@
 
 Histórico de versões de [`contrato/openapi.yaml`](../contrato/openapi.yaml). Mudança que quebra compatibilidade sobe a versão em `info.version` e é descrita aqui. Quem mantém: agente `contrato-api` ([15](15-proposta-agentes-implementacao.md), seção 2).
 
+## 0.10.0 · 29/11/2026 · identidade do registro vem da fonte
+
+**Mudança que quebra compatibilidade.** Um registro vindo direto da RNDS não tem id no banco do módulo e era descartado pelo cálculo.
+
+- `RegistroResumo.idRegistro` e `RegistroVacinacao.id`: de `integer` (id local) para `string`, o identificador do registro na fonte (na base sintética, `SIM-RIA-000041`).
+- `RegistroVacinacao.idDose` passa a ser a dose resolvida pelo de-para do módulo, também quando a fonte não a informa.
+- Nova orientação `DOSE_ANTES_DO_PRAZO` em doses tomadas antes da idade mínima ou com intervalo mais de 10% abaixo do mínimo.
+- Novos campos `UnidadeNoMapa.observacaoDisponibilidade` e `VacinaNaUnidade.observacao`: a ressalva que deve aparecer junto da disponibilidade (na base sintética, que é sorteada).
+- A base sintética passa a usar as unidades de vacinação reais do Recife (dados abertos, ODbL). `Unidade.tipo` inclui `UPINHA`.
+- O front precisa regerar os tipos.
+
 ## 0.9.0 · 25/11/2026 · visão por vacina, acompanhamento (SCR-06), dT 10 anos, HepB ≥ 7 anos e corte LGPD 18 anos (D24)
 
 > Decisão D24 (25/11/2026): adequação do contrato e do backend às telas da especificação funcional (`SCR-01`–`SCR-12`) e às normas oficiais do Ministério da Saúde (`IN-2026`, `MNP-2024`, `PNI-REG`, `PT-5.663`) e LGPD/ECA (art. 14, Enunciado CD/ANPD nº 1/2023).
@@ -20,6 +31,9 @@ Histórico de versões de [`contrato/openapi.yaml`](../contrato/openapi.yaml). M
   - **Influenza:** mantida fora de `SituacaoVacinal` (Opção A) até a SESAU definir o período da temporada; segue em Campanhas e Histórico.
 - **LGPD/ECA para dependentes (D24):** vínculos em `pessoa_responsavel` passam a encerrar o acesso automaticamente quando o dependente completa **18 anos** (salvo parentesco `CURADOR`/`TUTOR`). Referência oficial do MS para dependentes/dados sensíveis: `gov.br` Prata/Ouro + 2FA.
 - `info.version` 0.8.0 → 0.9.0.
+
+### Correção em 29/11/2026
+- `proximaDataDisponivel` passa a vir `null` quando a vacina tem dose `ATRASADA`, como já mostravam os exemplos. Antes o backend devolvia uma data passada.
 
 ## 0.8.0 · 25/11/2026 · modo visitante e tela "Entrar como" (demonstração)
 

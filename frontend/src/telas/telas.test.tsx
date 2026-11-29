@@ -1,0 +1,204 @@
+import { screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import dados from '../demo/dados.json';
+import type { DetalheUnidade, ListaLembretes, ListaPessoasDemo, Ouvidoria, SituacaoVacinal } from '../api/tipos';
+import { renderizar } from '../teste/renderizar';
+
+const respostas = (dados as unknown as { respostas: Record<string, unknown> }).respostas;
+const situacao = (id: number) => respostas[`/v1/pessoas/${id}/situacao-vacinal`] as SituacaoVacinal;
+
+describe('Início', () => {
+  it('mostra o painel-resumo igual ao da API e troca para o dependente', async () => {
+    renderizar('/');
+    expect(await screen.findByText('Matheus Rocha Vasconcelos')).toBeInTheDocument();
+    const resumo = await screen.findByRole('list', { name: 'Resumo das vacinas' });
+    const r = situacao(115).resumoVacinas;
+    expect(within(resumo).getByRole('link', { name: `${r.atrasadas} Atrasadas` })).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('radio', { name: /Ana/ }));
+    expect(await screen.findByText('Ana Melo Vasconcelos')).toBeInTheDocument();
+    const r2 = situacao(116).resumoVacinas;
+    expect(within(screen.getByRole('list', { name: 'Resumo das vacinas' })).getByRole('link', { name: `${r2.atrasadas} Atrasadas` })).toBeInTheDocument();
+  });
+
+  it.each(['/', '/conecta'])('%s tem a marca do Conecta Recife no topo', async (rota) => {
+    renderizar(rota);
+    expect(await screen.findByRole('img', { name: 'Conecta Recife' })).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: 'Prefeitura do Recife' })).toBeInTheDocument();
+  });
+
+  it.each([
+    ['gov.br', 'dev-pessoa-115', 'button', /Baixar carteira em PDF/],
+    ['e-mail', 'dev-pessoa-115-email', 'paragraph', /entre com a sua conta gov.br/],
+  ])('com %s, o PDF (ou a explicação) fica dentro do cartão da carteira', async (_, token, papel, texto) => {
+    const { container } = renderizar('/', token);
+    await screen.findByText('Matheus Rocha Vasconcelos');
+    const carteira = container.querySelector<HTMLElement>('.carteira')!;
+    await waitFor(() => {
+      const achados = within(carteira).getAllByRole(papel);
+      expect(achados.some((e) => texto.test(e.textContent!))).toBe(true);
+    });
+  });
+
+  it('sem login mostra a mensagem de sessão encerrada', async () => {
+    renderizar('/', null);
+    expect(await screen.findByText(/Entre de novo no Conecta Recife/)).toBeInTheDocument();
+  });
+});
+
+describe('Minha vacinação', () => {
+  it('mostra o aviso de regra em alinhamento e todos os avisos da API', async () => {
+    renderizar('/vacinas?aba=atrasadas');
+    await screen.findByRole('tabpanel');
+    for (const a of situacao(115).avisos) {
+      expect(screen.getByText(a.mensagem)).toBeInTheDocument();
+    }
+  });
+
+  it('cada aba lista as vacinas que a API colocou nela', async () => {
+    renderizar('/');
+    await userEvent.click(await screen.findByRole('radio', { name: /Ana/ }));
+    await userEvent.click(await screen.findByRole('link', { name: /Atrasadas/ }));
+    const painel = await screen.findByRole('tabpanel');
+    const nomes = within(painel).getAllByRole('heading', { level: 3 }).map((h) => h.textContent);
+    const atrasadas = situacao(116).vacinas.filter((v) => v.statusAba === 'ATRASADA');
+    expect(atrasadas.length).toBeGreaterThan(0);
+    expect(nomes.sort()).toEqual(atrasadas.map((v) => v.vacina.nome).sort());
+    await userEvent.click(screen.getByRole('tab', { name: 'Já posso tomar' }));
+    expect(screen.getByRole('tab', { name: 'Já posso tomar' })).toHaveAttribute('aria-selected', 'true');
+  });
+
+  it('vacina que ainda não pode ser tomada tem o botão do mapa desabilitado', async () => {
+    renderizar('/vacinas?aba=proximas');
+    await userEvent.click(await screen.findByRole('radio', { name: /Ana/ }));
+    const proximas = situacao(116).vacinas.filter((v) => v.statusAba === 'PROXIMAS');
+    expect(proximas.length).toBeGreaterThan(0);
+    await screen.findByRole('heading', { level: 3, name: proximas[0]!.vacina.nome });
+    const botoes = screen.getAllByRole('button', { name: 'Veja onde tomar essa vacina' });
+    expect(botoes).toHaveLength(proximas.length);
+    for (const b of botoes) expect(b).toBeDisabled();
+    expect(screen.queryByRole('link', { name: 'Veja onde tomar essa vacina' })).toBeNull();
+  });
+});
+
+describe('Detalhe da vacina', () => {
+  it('mostra o protocolo da vacina e os avisos', async () => {
+    const v = situacao(116).vacinas.find((x) => x.statusAba === 'ATRASADA')!;
+    renderizar(`/vacinas/116/${v.vacina.id}`);
+    expect(await screen.findByRole('heading', { level: 1, name: v.vacina.nome })).toBeInTheDocument();
+    expect(screen.getByText(/Estas regras ainda estão em alinhamento/)).toBeInTheDocument();
+    expect(screen.getByText('Protocolo')).toBeInTheDocument();
+    expect(screen.getAllByText(/ - Atrasad/).length).toBeGreaterThan(0);
+    // a unidade sugerida leva a ressalva da disponibilidade
+    expect(await screen.findByText('Disponibilidade simulada, só para demonstração.')).toBeInTheDocument();
+  });
+
+  it('não mostra dados de quem não é da família (403)', async () => {
+    renderizar('/vacinas/5/1');
+    expect(await screen.findByText('Você não tem acesso aos dados desta pessoa.')).toBeInTheDocument();
+  });
+});
+
+describe('Disponibilidade simulada', () => {
+  it('aparece na unidade, com o texto da API', async () => {
+    const unidade = respostas['/v1/unidades/1'] as DetalheUnidade;
+    renderizar('/unidades/1');
+    expect(await screen.findByText(unidade.vacinas[0]!.observacao!)).toBeInTheDocument();
+  });
+
+  it('aparece no mapa só quando há vacina filtrada', async () => {
+    const { unmount } = renderizar('/mapa?vacina=4');
+    expect(await screen.findByText('Disponibilidade simulada, só para demonstração.')).toBeInTheDocument();
+    unmount();
+    renderizar('/mapa');
+    await screen.findByText(/Vacina é porta aberta/);
+    expect(screen.queryByText('Disponibilidade simulada, só para demonstração.')).toBeNull();
+  });
+});
+
+describe('Recursos só com gov.br (D22)', () => {
+  it('com gov.br: botão do PDF e canais da ouvidoria', async () => {
+    const { unmount } = renderizar('/');
+    expect(await screen.findByRole('button', { name: /Baixar carteira em PDF/ })).toBeInTheDocument();
+    unmount();
+    renderizar('/ouvidoria');
+    const ouvidoria = respostas['/v1/ouvidoria'] as Ouvidoria;
+    for (const c of ouvidoria.canais) {
+      expect(await screen.findByRole('heading', { name: c.nome })).toBeInTheDocument();
+    }
+  });
+
+  it('com e-mail: explica o gov.br, sem botão e sem canais', async () => {
+    const { unmount } = renderizar('/', 'dev-pessoa-115-email');
+    expect(await screen.findByText(/baixar a carteira em PDF, entre com a sua conta gov.br/)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Baixar carteira/ })).toBeNull();
+    unmount();
+    renderizar('/ouvidoria', 'dev-pessoa-115-email');
+    expect(await screen.findByText(/ver os canais da ouvidoria, entre com a sua conta gov.br/)).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /Ligar/ })).toBeNull();
+  });
+
+  it('baixa o PDF que a API devolve', async () => {
+    const criar = vi.fn<(arquivo: Blob) => string>(() => 'blob:carteira');
+    Object.assign(URL, { createObjectURL: criar, revokeObjectURL: vi.fn() });
+    const clique = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
+    renderizar('/');
+    await userEvent.click(await screen.findByRole('button', { name: /Baixar carteira em PDF/ }));
+    await waitFor(() => expect(clique).toHaveBeenCalled());
+    expect(await criar.mock.calls[0]![0].text()).toMatch(/^%PDF/);
+    clique.mockRestore();
+  });
+});
+
+describe('Lembretes', () => {
+  it('lista todos os lembretes da API, com o texto da API', async () => {
+    renderizar('/lembretes');
+    const lista = respostas['eu:115 /v1/eu/lembretes'] as ListaLembretes;
+    await screen.findByText(lista.lembretes[0]!.titulo);
+    expect(screen.getAllByRole('article')).toHaveLength(lista.lembretes.length);
+  });
+});
+
+describe('Histórico', () => {
+  it('lista os registros da pessoa', async () => {
+    renderizar('/historico');
+    await waitFor(() => expect(screen.getAllByText(/Lote/).length).toBeGreaterThan(0));
+  });
+});
+
+describe('Privacidade e linguagem', () => {
+  it.each(['/', '/vacinas?aba=atrasadas', '/vacinas?aba=proximas', '/lembretes', '/historico', '/ouvidoria'])(
+    '%s não tem "não posso tomar" nem CID',
+    async (rota) => {
+      const { container } = renderizar(rota);
+      await screen.findAllByRole('heading', { level: 1 });
+      await waitFor(() => expect(container.querySelector('.spinner')).toBeNull());
+      const texto = container.textContent!.toLowerCase();
+      expect(texto).not.toContain('não posso tomar');
+      expect(texto).not.toMatch(/\bcid\b/);
+    },
+  );
+});
+
+describe('Entrada da demonstração', () => {
+  it('lista as pessoas que a API indica e mostra a home do Conecta com a vacina em destaque', async () => {
+    renderizar('/entrar', null);
+    const { pessoas } = respostas['/v1/demo/pessoas'] as ListaPessoasDemo;
+    for (const p of pessoas) expect(await screen.findByText(p.nome)).toBeInTheDocument();
+    await userEvent.click(screen.getByText('Valentina Oliveira Ferreira'));
+    await userEvent.click(screen.getByRole('button', { name: 'Fazer Login' }));
+    expect(await screen.findByText('Olá, Valentina!')).toBeInTheDocument();
+    const lista = respostas['eu:4 /v1/eu/lembretes'] as ListaLembretes;
+    const primeiro = lista.lembretes.find((l) => l.tipo === 'DOSE')!;
+    const destaque = situacao(primeiro.pessoa.id).vacinaDestaqueHome!;
+    expect(await screen.findByRole('heading', { level: 3, name: destaque.vacina.nome })).toBeInTheDocument();
+  });
+
+  it('entrando com e-mail, a carteira não oferece o PDF', async () => {
+    renderizar('/entrar', null);
+    await userEvent.click(await screen.findByRole('radio', { name: 'E-mail' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Fazer Login' }));
+    await userEvent.click(await screen.findByRole('link', { name: 'Vacinação' }));
+    expect(await screen.findByText(/entre com a sua conta gov.br/)).toBeInTheDocument();
+  });
+});

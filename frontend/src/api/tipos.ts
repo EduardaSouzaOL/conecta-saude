@@ -1,0 +1,27 @@
+import type { components } from './esquema';
+
+type S = components['schemas'];
+export type Eu = S['Eu'];
+export type PessoaResumo = S['PessoaResumo'];
+export type SituacaoVacinal = S['SituacaoVacinal'];
+export type VacinaSituacao = S['VacinaSituacao'];
+export type StatusAba = S['StatusAbaVacina'];
+export type DetalheVacina = S['DetalheVacina'];
+export type DoseNaTrilha = S['DoseNaTrilha'];
+export type EstadoDose = S['EstadoDoseTrilha'];
+export type Aviso = S['Aviso'];
+export type RegistroVacinacao = S['RegistroVacinacao'];
+export type ListaRegistros = S['ListaRegistros'];
+export type ListaLembretes = S['ListaLembretes'];
+export type Lembrete = S['Lembrete'];
+export type ListaUnidades = S['ListaUnidades'];
+export type UnidadeNoMapa = S['UnidadeNoMapa'];
+export type DetalheUnidade = S['DetalheUnidade'];
+export type Disponibilidade = S['Disponibilidade'];
+export type Campanha = S['Campanha'];
+export type ListaCampanhas = S['ListaCampanhas'];
+export type Vacina = S['Vacina'];
+export type ListaVacinas = S['ListaVacinas'];
+export type ListaPessoasDemo = S['ListaPessoasDemo'];
+export type PessoaDemo = S['PessoaDemo'];
+export type Ouvidoria = S['Ouvidoria'];

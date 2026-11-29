@@ -17,6 +17,9 @@ spring:
     locations: classpath:db/migration
 
 minha-vacinacao:
+  # De onde vêm os registros de vacinação: banco (espelho, padrão) ou fhir (pasta com um
+  # Immunization da RNDS por arquivo .json, em minha-vacinacao.fhir.pasta).
+  fonte: banco
   # Registros que valem por doses de outras vacinas (regra oficial do PNI), como dado (RNF07).
   equivalencias:
     - imunobiologico: "56"   # tetra viral (SCRV) = tríplice viral D2 + varicela D1

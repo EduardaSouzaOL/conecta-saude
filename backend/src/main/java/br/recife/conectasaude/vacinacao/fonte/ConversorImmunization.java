@@ -2,6 +2,7 @@ package br.recife.conectasaude.vacinacao.fonte;
 
 import ca.uhn.fhir.context.FhirContext;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.util.Optional;
 import org.hl7.fhir.r4.model.CodeableConcept;
@@ -19,7 +20,7 @@ import org.springframework.stereotype.Component;
  *
  * <p>Não lê performer (profissional) nem motivo de indicação (CID): o módulo não usa (RNF04).
  * O de-para para a dose do calendário ({@code idDoseEsquema}) não é feito aqui: fica {@code null}
- * e é resolvido com os dados de {@code dose_esquema} por quem usar a fonte RNDS.
+ * e a regra resolve pelo código de dose ({@code CalculadoraSituacaoVacinal}).
  */
 @Component
 public class ConversorImmunization {
@@ -57,13 +58,12 @@ public class ConversorImmunization {
     }
 
     /**
-     * Converte o recurso. {@code identificadorExterno} vem de fora porque os exemplos não trazem
-     * {@code Immunization.identifier} (na RNDS real, usar o id do recurso).
+     * Converte o recurso. {@code identificadorExterno} vem de fora: quem lê a fonte decide (ver
+     * {@link FonteFhirLocal}), porque os exemplos não trazem {@code Immunization.identifier}.
      */
     public RegistroVacinacao converter(Immunization imm, String identificadorExterno) {
         ImmunizationProtocolAppliedComponent protocolo = imm.getProtocolAppliedFirstRep();
         return new RegistroVacinacao(
-                null,
                 identificadorExterno,
                 null,
                 codigo(imm.getVaccineCode(), SISTEMA_IMUNOBIOLOGICO),
@@ -71,14 +71,15 @@ public class ConversorImmunization {
                 estrategia(protocolo),
                 dataAplicacao(imm),
                 imm.hasLotNumber() ? imm.getLotNumber() : null,
-                imm.hasExpirationDate() ? imm.getExpirationDate().toInstant().atZone(RECIFE).toLocalDate() : null,
+                imm.hasExpirationDate() ? data(imm.getExpirationDateElement().getValueAsString()) : null,
                 imm.hasManufacturer() && imm.getManufacturer().hasIdentifier()
                         ? imm.getManufacturer().getIdentifier().getValue() : null,
                 imm.hasRoute() ? codigo(imm.getRoute(), SISTEMA_VIA) : null,
                 imm.hasSite() ? codigo(imm.getSite(), SISTEMA_LOCAL) : null,
                 null,
                 !imm.hasPrimarySource() || imm.getPrimarySource(),
-                null);
+                imm.getMeta().hasLastUpdated()
+                        ? LocalDateTime.ofInstant(imm.getMeta().getLastUpdated().toInstant(), RECIFE) : null);
     }
 
     private static String codigo(CodeableConcept conceito, String sistema) {
@@ -111,8 +112,11 @@ public class ConversorImmunization {
         if (!imm.hasOccurrenceDateTimeType()) {
             return null;
         }
-        // "2026-05-13" (só data) é o formato dos exemplos; não aplicar fuso numa data pura.
-        String texto = imm.getOccurrenceDateTimeType().getValueAsString();
+        return data(imm.getOccurrenceDateTimeType().getValueAsString());
+    }
+
+    /** "2026-05-13" (só data) é o formato dos exemplos; não aplicar fuso numa data pura. */
+    private static LocalDate data(String texto) {
         return LocalDate.parse(texto.substring(0, 10));
     }
 }

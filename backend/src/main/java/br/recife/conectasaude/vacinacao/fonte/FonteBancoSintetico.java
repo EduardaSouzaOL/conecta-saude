@@ -10,6 +10,7 @@ import br.recife.conectasaude.vacinacao.dados.RndsLocalAplicacao;
 import br.recife.conectasaude.vacinacao.dados.RndsViaAdministracao;
 import java.util.List;
 import java.util.Optional;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -18,6 +19,7 @@ import org.springframework.transaction.annotation.Transactional;
  * formato da RNDS. Não lê a caderneta simulada.
  */
 @Component
+@ConditionalOnProperty(name = "minha-vacinacao.fonte", havingValue = "banco", matchIfMissing = true)
 public class FonteBancoSintetico implements FonteRegistrosVacinacao {
 
     private final PessoaRepository pessoas;
@@ -30,27 +32,19 @@ public class FonteBancoSintetico implements FonteRegistrosVacinacao {
 
     @Override
     @Transactional(readOnly = true)
-    public List<RegistroVacinacao> buscarPorPessoa(String cpfOuCns) {
-        return acharPessoa(cpfOuCns)
+    public List<RegistroVacinacao> buscarPorPessoa(IdentificacaoPessoa pessoa) {
+        return acharPessoa(pessoa)
                 .map(p -> registros.buscarPorPessoa(p.getId()).stream().map(FonteBancoSintetico::converter).toList())
                 .orElse(List.of());
     }
 
-    private Optional<Pessoa> acharPessoa(String cpfOuCns) {
-        if (cpfOuCns == null) {
-            return Optional.empty();
-        }
-        String numero = cpfOuCns.replaceAll("\\D", "");
-        return switch (numero.length()) {
-            case 11 -> pessoas.findByCpf(numero);
-            case 15 -> pessoas.findByCns(numero);
-            default -> Optional.empty();
-        };
+    private Optional<Pessoa> acharPessoa(IdentificacaoPessoa pessoa) {
+        return Optional.ofNullable(pessoa.cpf()).flatMap(pessoas::findByCpf)
+                .or(() -> Optional.ofNullable(pessoa.cns()).flatMap(pessoas::findByCns));
     }
 
     static RegistroVacinacao converter(RegistroVacinacaoEntidade r) {
         return new RegistroVacinacao(
-                r.getId(),
                 r.getIdentificadorExterno(),
                 Optional.ofNullable(r.getDoseEsquema()).map(DoseEsquema::getId).orElse(null),
                 r.getImunobiologico().getCodigo(),

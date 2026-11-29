@@ -31,6 +31,8 @@
 | "Próxima dose" | O aprazamento é anotado "a lápis" na caderneta pelo vacinador [MNP-2024, p. 140-141]; a RNDS não tem esse campo | Previsão de rotina com "confirme na unidade" | Sim; pode sair o [provisório] |
 | Horário das unidades | Não é regra do Ministério. [RECIFE-DA] traz o campo `horario` para 131 "Unidades de Vacinação", com CNES | Vem `null` | Nova fonte |
 
+> **29/11/2026:** as unidades passaram a vir de [Unidades de Vacinação](https://dados.recife.pe.gov.br/dataset/calendario-de-vacinacao) (`80485e13`, 130 unidades, com horário). Ver [11](11-modelo-rnds-e-base-sintetica.md#unidades-de-saúde).
+
 ## 1. Folga antes de "atrasada"
 
 - Nenhum documento define folga. A [IN-2026] só diz para atualizar "o mais breve possível".

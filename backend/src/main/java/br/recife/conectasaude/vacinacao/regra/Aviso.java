@@ -11,7 +11,8 @@ public enum Aviso {
     ATRASO_REGISTRO("Uma vacina tomada pode levar até 15 dias para aparecer aqui."),
     DOSE_FORA_DA_IDADE("Algumas vacinas já passaram da idade indicada no calendário. Converse na unidade de saúde para saber o que fazer."),
     DOSE_ANTERIOR_SEM_REGISTRO("Não encontramos a dose anterior no seu registro. Procure uma unidade de saúde."),
-    ATUALIZAR_CADERNETA("Procure uma unidade de saúde para atualizar sua caderneta.");
+    ATUALIZAR_CADERNETA("Procure uma unidade de saúde para atualizar sua caderneta."),
+    DOSE_ANTES_DO_PRAZO("Esta dose aparece registrada antes do prazo mínimo. Procure uma unidade de saúde para conferir sua caderneta.");
 
     private final String mensagem;
 

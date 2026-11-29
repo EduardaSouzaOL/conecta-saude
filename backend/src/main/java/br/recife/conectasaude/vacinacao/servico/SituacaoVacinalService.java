@@ -23,6 +23,7 @@ import br.recife.conectasaude.vacinacao.dados.UnidadeSaudeRepository;
 import br.recife.conectasaude.vacinacao.dados.Vacina;
 import br.recife.conectasaude.vacinacao.dados.VacinaRepository;
 import br.recife.conectasaude.vacinacao.fonte.FonteRegistrosVacinacao;
+import br.recife.conectasaude.vacinacao.fonte.IdentificacaoPessoa;
 import br.recife.conectasaude.vacinacao.fonte.RegistroVacinacao;
 import br.recife.conectasaude.vacinacao.regra.AgrupadorVacinas;
 import br.recife.conectasaude.vacinacao.regra.Aviso;
@@ -123,7 +124,7 @@ public class SituacaoVacinalService {
         Map<String, Integer> dePara = deParaImunobiologicoVacina();
         List<Respostas.RegistroVacinacao> lista = ctx.registros().stream()
                 .filter(r -> idVacina == null || registroPertenceAVacina(r, idVacina, dePara))
-                .map(this::registro)
+                .map(r -> registro(r, ctx.resultado().doseDoRegistro()))
                 .toList();
         return new Respostas.ListaRegistros(idPessoa, Mapeamento.dataHora(ctx.resultado().dataUltimaAtualizacao()), lista);
     }
@@ -137,8 +138,8 @@ public class SituacaoVacinalService {
         Vacina vacina = vacinas.findById(calculada.dose().idVacina()).orElseThrow(NaoEncontradoException::new);
         List<Respostas.RegistroVacinacao> registrosDaDose = calculada.registro() == null ? List.of()
                 : ctx.registros().stream()
-                        .filter(r -> Objects.equals(r.idRegistro(), calculada.registro().idRegistro()))
-                        .map(this::registro)
+                        .filter(r -> r.identificadorExterno().equals(calculada.registro().idRegistro()))
+                        .map(r -> registro(r, ctx.resultado().doseDoRegistro()))
                         .toList();
         return new Respostas.DetalheDose(
                 idPessoa,
@@ -163,7 +164,7 @@ public class SituacaoVacinalService {
         Map<String, Integer> dePara = deParaImunobiologicoVacina();
         List<Respostas.RegistroVacinacao> registrosDaVacina = ctx.registros().stream()
                 .filter(r -> registroPertenceAVacina(r, idVacina, dePara))
-                .map(this::registro)
+                .map(r -> registro(r, ctx.resultado().doseDoRegistro()))
                 .toList();
         List<Aviso> avisos = new ArrayList<>(AVISOS_DETALHE);
         if (v.subsecaoAtrasada() == AgrupadorVacinas.SubsecaoAtrasada.PRAZO_ENCERRADO) {
@@ -203,19 +204,18 @@ public class SituacaoVacinalService {
      */
     Contexto contexto(int idPessoa, LocalDate hoje) {
         Pessoa pessoa = pessoas.findById(idPessoa).orElseThrow(NaoEncontradoException::new);
-        String cpfOuCns = pessoa.getCpf() != null ? pessoa.getCpf() : pessoa.getCns();
-        List<RegistroVacinacao> registros = fonte.buscarPorPessoa(cpfOuCns);
+        List<RegistroVacinacao> registros = fonte.buscarPorPessoa(
+                new IdentificacaoPessoa(pessoa.getCpf(), pessoa.getCns()));
 
         Map<String, Integer> dePara = deParaImunobiologicoVacina();
         Map<String, UnidadeSaude> unidadesPorCnes = unidades.findAll().stream()
                 .filter(u -> u.getCnes() != null)
                 .collect(Collectors.toMap(UnidadeSaude::getCnes, u -> u, (a, b) -> a));
         List<RegistroParaRegra> paraRegra = registros.stream()
-                .filter(r -> r.idRegistro() != null)
                 .map(r -> {
                     UnidadeSaude u = r.cnesEstabelecimento() == null ? null : unidadesPorCnes.get(r.cnesEstabelecimento());
-                    return new RegistroParaRegra(r.idRegistro(), r.idDoseEsquema(), r.codigoImunobiologico(),
-                            dePara.get(r.codigoImunobiologico()), r.dataAplicacao(), r.isTranscricao(),
+                    return new RegistroParaRegra(r.identificadorExterno(), r.idDoseEsquema(),
+                            r.codigoImunobiologico(), r.codigoDose(), dePara.get(r.codigoImunobiologico()), r.dataAplicacao(), r.isTranscricao(),
                             r.dataRegistroNaFonte(), u == null ? null : u.getId(), u == null ? null : u.getNome());
                 })
                 .toList();
@@ -270,7 +270,7 @@ public class SituacaoVacinalService {
         return iso == null || iso.isBlank() ? null : Period.parse(iso);
     }
 
-    private Respostas.RegistroVacinacao registro(RegistroVacinacao r) {
+    private Respostas.RegistroVacinacao registro(RegistroVacinacao r, Map<String, Integer> doseDoRegistro) {
         Optional<RndsImunobiologico> imuno = imunobiologicos.findById(r.codigoImunobiologico());
         Optional<RndsDose> dose = codigosDose.findById(r.codigoDose());
         Optional<RndsEstrategiaVacinacao> estrategia = estrategias.findById(r.codigoEstrategia());
@@ -283,8 +283,8 @@ public class SituacaoVacinalService {
                 .map(u -> new Respostas.UnidadeResumo(u.getId(), u.getNome()))
                 .orElse(null);
         return new Respostas.RegistroVacinacao(
-                r.idRegistro(),
-                r.idDoseEsquema(),
+                r.identificadorExterno(),
+                doseDoRegistro.get(r.identificadorExterno()),
                 imuno.map(RndsImunobiologico::getVacina).map(v -> new Respostas.VacinaResumo(v.getId(), v.getNome()))
                         .orElse(null),
                 new Respostas.CodigoDescricao(r.codigoImunobiologico(), imuno.map(RndsImunobiologico::getSigla).orElse(null), null),

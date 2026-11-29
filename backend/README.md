@@ -12,6 +12,17 @@ docker compose -f ../docker-compose.yml up -d
 
 As variáveis do banco (`MYSQL_HOST`, `MYSQL_PORT`, `MYSQL_DATABASE`, `MYSQL_USER`, `MYSQL_PASSWORD`) são as mesmas do `.env`.
 
+## Fonte dos registros
+
+Por padrão os registros vêm do espelho no banco. Para lê-los de arquivos no formato da RNDS (um `Immunization` por `.json`), sem acesso à RNDS:
+
+```bash
+MINHA_VACINACAO_FONTE=fhir MINHA_VACINACAO_FHIR_PASTA=../docs/banco-de-dados/sintetico/exemplos-fhir \
+  ./mvnw spring-boot:run -Dspring-boot.run.profiles=dev
+```
+
+Pessoas, calendário e unidades continuam vindo do banco; o paciente é achado pelo CPF ou CNS. A pasta é lida na subida e um arquivo inválido impede a aplicação de subir. Só entram registros `completed`. O conversor ainda não lê o estabelecimento (CNES), então esses registros ficam sem unidade.
+
 ## Login no perfil dev
 
 Enquanto o SSO do Conecta não existe, os perfis `dev` e `test` aceitam um **token falso** que diz qual pessoa sintética está logada:
@@ -42,7 +53,7 @@ A pessoa logada só vê os próprios dados e os dos dependentes (403 para qualqu
 - Com o **Docker** rodando, os testes de banco sobem um MySQL 8.4 com Testcontainers.
 - Sem Docker, dá para apontar para um MySQL vazio: `TESTE_DB_URL=jdbc:mysql://127.0.0.1:3306/banco_vazio TESTE_DB_USER=... TESTE_DB_PASSWORD=... ./mvnw test`.
 - Sem nenhum dos dois, os testes de banco (API, contrato, migrações, repositórios) são **pulados** com um aviso `*** ATENÇÃO ***` no console; os testes de FHIR, da regra e de "somente leitura" rodam sempre.
-- Com `CI=true` (GitHub Actions) ou `EXIGIR_BANCO=true`, a falta de banco **quebra** o build em vez de pular. O workflow `.github/workflows/backend.yml` roda a suíte completa (91 testes) com Testcontainers a cada PR.
+- Com `CI=true` (GitHub Actions) ou `EXIGIR_BANCO=true`, a falta de banco **quebra** o build em vez de pular. O workflow `.github/workflows/backend.yml` roda a suíte completa com Testcontainers a cada PR.
 
 ## Pacotes
 

@@ -10,6 +10,7 @@ import br.recife.conectasaude.vacinacao.regra.GeradorLembretes.Tipo;
 import java.time.LocalDate;
 import java.time.Period;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import org.junit.jupiter.api.Test;
 
@@ -53,7 +54,7 @@ class GeradorLembretesTest {
 
     static ResultadoSituacao situacao(List<DoseCalculada> doses, List<DoseCalendario> foraDaIdade) {
         return new ResultadoSituacao(HOJE, doses, foraDaIdade, new ResultadoSituacao.Resumo(0, 0, 0, 0), null, null,
-                List.of(Aviso.REGRA_EM_ALINHAMENTO));
+                List.of(Aviso.REGRA_EM_ALINHAMENTO), Map.of());
     }
 
     static Pessoa pessoa(int id, String nome, boolean logada, DoseCalculada... doses) {

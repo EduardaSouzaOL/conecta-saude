@@ -68,7 +68,7 @@ class CalculadoraSituacaoVacinalTest {
     }
 
     static RegistroParaRegra registro(int id, Integer dose, String codigo, Integer vacina, String data) {
-        return new RegistroParaRegra(id, dose, codigo, vacina, LocalDate.parse(data), false,
+        return new RegistroParaRegra(String.valueOf(id), dose, codigo, vacina, LocalDate.parse(data), false,
                 LocalDate.parse(data).plusDays(3).atTime(10, 0));
     }
 
@@ -83,6 +83,39 @@ class CalculadoraSituacaoVacinalTest {
     static DoseCalculada dose(ResultadoSituacao r, int idDose) {
         return r.doses().stream().filter(d -> d.dose().idDose() == idDose).findFirst()
                 .orElseThrow(() -> new AssertionError("dose " + idDose + " não está na lista"));
+    }
+
+    @Nested
+    class DoseAplicadaCedo {
+
+        private DoseCalculada penta2Com(String dataD1, String dataD2) {
+            return dose(calcular("2026-11-24", registro(1, 6, "42", 3, dataD1), registro(2, 7, "42", 3, dataD2)), 7);
+        }
+
+        @Test
+        void intervaloComAte10PorCentoAMenosContaSemOrientacao() {
+            // Intervalo mínimo de 30 dias: 27 dias ainda valem.
+            DoseCalculada d = penta2Com("2026-07-10", "2026-08-06");
+            assertThat(d.situacao()).isEqualTo(Situacao.EM_DIA);
+            assertThat(d.orientacoes()).isEmpty();
+        }
+
+        @Test
+        void intervaloMaisCurtoQueAToleranciaContaMasPedeConferencia() {
+            DoseCalculada d = penta2Com("2026-07-10", "2026-08-05");
+            assertThat(d.situacao()).isEqualTo(Situacao.EM_DIA);
+            assertThat(d.orientacoes()).containsExactly(Aviso.DOSE_ANTES_DO_PRAZO);
+        }
+
+        @Test
+        void idadeMinimaNaoTemTolerancia() {
+            // Penta D1 a partir de 1 mês e 15 dias (22/06/2026).
+            assertThat(dose(calcular("2026-11-24", registro(1, 6, "42", 3, "2026-06-22")), 6).orientacoes())
+                    .isEmpty();
+            DoseCalculada cedo = dose(calcular("2026-11-24", registro(1, 6, "42", 3, "2026-06-21")), 6);
+            assertThat(cedo.situacao()).isEqualTo(Situacao.EM_DIA);
+            assertThat(cedo.orientacoes()).containsExactly(Aviso.DOSE_ANTES_DO_PRAZO);
+        }
     }
 
     @Test
@@ -100,7 +133,7 @@ class CalculadoraSituacaoVacinalTest {
             ResultadoSituacao r = calcular("2026-11-24", registro(37, 6, "42", 3, "2026-07-17"));
             DoseCalculada penta1 = dose(r, 6);
             assertThat(penta1.situacao()).isEqualTo(Situacao.EM_DIA);
-            assertThat(penta1.registro().idRegistro()).isEqualTo(37);
+            assertThat(penta1.registro().idRegistro()).isEqualTo("37");
             assertThat(penta1.orientacoes()).isEmpty();
         }
 
@@ -407,9 +440,9 @@ class CalculadoraSituacaoVacinalTest {
             RegistroParaRegra tetra = registro(2, null, "56", null, "2026-08-02");
             ResultadoSituacao r = calcular(nascimento, "2026-11-24", scr1, tetra);
             assertThat(dose(r, 26).situacao()).isEqualTo(Situacao.EM_DIA);
-            assertThat(dose(r, 26).registro().idRegistro()).isEqualTo(2);
+            assertThat(dose(r, 26).registro().idRegistro()).isEqualTo("2");
             assertThat(dose(r, 27).situacao()).isEqualTo(Situacao.EM_DIA);
-            assertThat(dose(r, 27).registro().idRegistro()).isEqualTo(2);
+            assertThat(dose(r, 27).registro().idRegistro()).isEqualTo("2");
             // A varicela D2 conta o intervalo a partir da tetra, mas só libera aos 4 anos [PNI-REG].
             assertThat(dose(r, 28).dataDisponivel()).isEqualTo(LocalDate.of(2029, 5, 1));
         }
@@ -424,7 +457,7 @@ class CalculadoraSituacaoVacinalTest {
                     registro(3, null, "67", 14, "2024-08-27"));
             DoseCalculada hpv = dose(r, 32);
             assertThat(hpv.situacao()).isEqualTo(Situacao.EM_DIA);
-            assertThat(hpv.registro().idRegistro()).isEqualTo(1);
+            assertThat(hpv.registro().idRegistro()).isEqualTo("1");
         }
 
         @Test
@@ -438,7 +471,7 @@ class CalculadoraSituacaoVacinalTest {
 
         @Test
         void transcricaoCumpreADoseComoQualquerRegistro() {
-            RegistroParaRegra transcrita = new RegistroParaRegra(6, 6, "42", 3, LocalDate.of(2026, 7, 10), true,
+            RegistroParaRegra transcrita = new RegistroParaRegra("6", 6, "42", 3, LocalDate.of(2026, 7, 10), true,
                     LocalDateTime.of(2026, 10, 24, 17, 6));
             DoseCalculada penta1 = dose(calcular("2026-11-24", transcrita), 6);
             assertThat(penta1.situacao()).isEqualTo(Situacao.EM_DIA);

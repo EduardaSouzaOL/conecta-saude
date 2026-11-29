@@ -13,7 +13,8 @@ Gera, a partir de uma semente fixa (resultado sempre igual):
 Uso:  python3 gerar_base_sintetica.py [--semente 20261124]
 
 NENHUM dado é de pessoa real. CPF e CNS são números aleatórios que só
-passam no dígito verificador; CNES e lotes são inventados.
+passam no dígito verificador; lotes são inventados. As unidades de saúde são reais
+(dados abertos do Recife); a maternidade e a disponibilidade de vacinas, não.
 Premissas marcadas com (ASSUMIDO) estão explicadas em docs/11-modelo-rnds-e-base-sintetica.md.
 """
 import argparse
@@ -528,31 +529,71 @@ SOBRENOMES = ["Silva", "Santos", "Oliveira", "Souza", "Lima", "Ferreira", "Costa
               "Monteiro", "Gomes", "Batista", "Freitas", "Vasconcelos", "Teixeira", "Moura",
               "Leite", "Bezerra", "Andrade"]
 
-# (ASSUMIDO) horário da sala de vacina por tipo de unidade, no formato do campo "horario"
-# da base aberta "Rede de atenção à saúde no Recife" (dados.recife.pe.gov.br, 04/03/2026),
-# onde o caso mais comum é "Segunda à sexta das 08:00 às 17:00". Fixo por tipo: não usa a
-# semente, para não mudar o resto da base. Com unidades reais, vem dessa base pelo CNES (docs/18).
-HORARIO_SALA = {
-    "USF": "Segunda à sexta das 08:00 às 17:00",
-    "POLICLINICA": "Segunda à sexta das 07:00 às 19:00",
-    "MATERNIDADE": "24 horas",
-}
+# ---------------------------------------------------------------------------
+# UNIDADES DE SAÚDE
+# [RECIFE-UV] "Unidades de Vacinação", Portal de Dados Abertos do Recife (SESAU), recurso
+# 80485e13-0d12-4617-9c76-f70c82190e0a, atualizado em 02/03/2026, licença ODbL. Cópia sem
+# alteração em ../referencias/recife-unidades-vacinacao.csv. Todas as unidades reais vêm dela.
+# A base NÃO traz vacina disponível por unidade: a disponibilidade é SORTEADA (seed-03).
+# ---------------------------------------------------------------------------
+ARQUIVO_UNIDADES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "referencias",
+                                "recife-unidades-vacinacao.csv")
+TIPOS_UNIDADE = {"Unidade de Saúde da Família": "USF", "Unidade de Saúde da Família/Upinha Dia": "UPINHA",
+                 "Upinha 24h": "UPINHA"}
+DISTRITOS = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII"]
+AVISO_SIMULADO = "Disponibilidade simulada, só para demonstração."
 
-# (ASSUMIDO) unidades FICTÍCIAS, com bairros reais de Recife e CNES inventado (prefixo 99)
-UNIDADES = [
-    ("USF Fictícia Boa Vista", "USF", "DS I", "Rua Fictícia da Boa Vista, 100 – Boa Vista", -8.0610, -34.8880),
-    ("USF Fictícia Santo Amaro", "USF", "DS I", "Rua Fictícia de Santo Amaro, 45 – Santo Amaro", -8.0480, -34.8800),
-    ("USF Fictícia Água Fria", "USF", "DS II", "Av. Fictícia de Água Fria, 900 – Água Fria", -8.0200, -34.8990),
-    ("USF Fictícia Campo Grande", "USF", "DS II", "Rua Fictícia, 77 – Campo Grande", -8.0360, -34.8870),
-    ("Policlínica Fictícia Casa Amarela", "POLICLINICA", "DS III", "Estrada Fictícia, 1500 – Casa Amarela", -8.0260, -34.9180),
-    ("USF Fictícia Várzea", "USF", "DS IV", "Av. Fictícia da Várzea, 320 – Várzea", -8.0420, -34.9580),
-    ("USF Fictícia Afogados", "USF", "DS V", "Rua Fictícia de Afogados, 210 – Afogados", -8.0770, -34.9080),
-    ("USF Fictícia Boa Viagem", "USF", "DS VI", "Av. Fictícia de Boa Viagem, 4000 – Boa Viagem", -8.1180, -34.8970),
-    ("USF Fictícia Ibura", "USF", "DS VI", "Rua Fictícia do Ibura, 15 – Ibura", -8.1270, -34.9370),
-    ("USF Fictícia Nova Descoberta", "USF", "DS VII", "Rua Fictícia, 300 – Nova Descoberta", -8.0050, -34.9230),
-    ("USF Fictícia Cohab", "USF", "DS VIII", "Rua Fictícia da Cohab, 50 – Cohab", -8.1400, -34.9520),
-    ("Maternidade Fictícia Recife", "MATERNIDADE", "DS IV", "Av. Fictícia, 1 – Cordeiro", -8.0490, -34.9300),
+# Unidades onde as pessoas sintéticas se vacinam (id_unidade = posição). Cada uma é uma unidade
+# real, escolhida pelo CNES. O perfil é só da simulação e define a disponibilidade sorteada: na base
+# sintética, BCG fica indisponível em toda unidade COMUM (exemplo de "sala de referência").
+# A maternidade é FICTÍCIA (a base aberta não tem maternidade) e só existe na base sintética.
+UNIDADES_SIMULACAO = [  # (CNES real, perfil)
+    (None, "COMUM"), ("0022225", "COMUM"), ("3301974", "COMUM"), ("0002135", "COMUM"), (None, "REFERENCIA_BCG"),
+    ("0022314", "COMUM"), ("0029114", "COMUM"), ("0026379", "COMUM"), ("3569349", "COMUM"), ("0001058", "COMUM"),
+    ("0022470", "COMUM"),
 ]
+# Distrito das posições sem CNES escolhido (não há unidade em Boa Vista nem em Casa Amarela):
+# vale a primeira unidade ainda livre do distrito.
+DISTRITO_DA_POSICAO = {1: "DS I", 5: "DS III"}
+MATERNIDADE = ("Maternidade Fictícia Recife", "MATERNIDADE", "DS IV", "Av. Fictícia, 1 – Cordeiro",
+               -8.0490, -34.9300, "24 horas")
+
+
+def telefone(bruto):
+    n = bruto.strip()
+    if not n:
+        return None
+    return f"(81) {n[:4]}-{n[4:]}" if len(n) == 8 and n.isdigit() else n
+
+
+def ler_unidades():
+    """[(nome, cnes, tipo, distrito, endereco, telefone, lat, lon, horario)] na ordem do arquivo."""
+    with open(ARQUIVO_UNIDADES, encoding="utf-8-sig", newline="") as f:
+        return [(u["nome_oficial"].strip(),
+                 u["cnes"].strip().zfill(7) if u["cnes"].strip() else None,  # a base perde zeros à esquerda
+                 TIPOS_UNIDADE[u["tipo_servico"].strip()],
+                 "DS " + DISTRITOS[int(u["distrito_sanitario"]) - 1],
+                 f"{u['endereço'].strip()} – {u['bairro'].strip()}",
+                 telefone(u["fone"]),
+                 round(float(u["latitude"]), 7), round(float(u["longitude"]), 7),
+                 u["horario"].strip())
+                for u in csv.DictReader(f, delimiter=";")]
+
+
+def unidades_da_simulacao(reais):
+    """A unidade real de cada posição de UNIDADES_SIMULACAO."""
+    por_cnes = {u[1]: u for u in reais if u[1]}
+    usadas = {cnes for cnes, _ in UNIDADES_SIMULACAO if cnes}
+    escolhidas = []
+    for posicao, (cnes, _) in enumerate(UNIDADES_SIMULACAO, start=1):
+        if cnes is None:
+            u = next(u for u in reais if u[3] == DISTRITO_DA_POSICAO[posicao] and u[1] and u[1] not in usadas)
+            usadas.add(u[1])
+        else:
+            u = por_cnes[cnes]
+        escolhidas.append(u)
+    return escolhidas
+
 
 # CBO (ASSUMIDO: conferir na tabela CBO oficial)
 CBOS = ["223505", "322205", "322205", "322205"]  # Enfermeiro; Técnico de enfermagem
@@ -578,9 +619,10 @@ def inserts(tabela, colunas, linhas, lote=200):
         out.append(f"INSERT INTO {tabela} ({', '.join(colunas)}) VALUES\n{vals};\n")
     return "\n".join(out)
 
+SINTETICOS = "Dados 100% sintéticos"
 CAB = ("-- ConectaSaúde Recife — {titulo}\n"
        "-- GERADO por gerador/gerar_base_sintetica.py (semente {semente}). Não edite à mão.\n"
-       "-- Dados 100% sintéticos. Ver docs/11-modelo-rnds-e-base-sintetica.md\n"
+       "-- {origem}. Ver docs/11-modelo-rnds-e-base-sintetica.md\n"
        "USE conectasaude;\n\n")
 
 # ---------------------------------------------------------------------------
@@ -592,7 +634,7 @@ def main():
     semente = args.semente
 
     # ---------------- seed-01: terminologias ----------------
-    s1 = CAB.format(titulo="tabelas de código da RNDS", semente=semente)
+    s1 = CAB.format(titulo="tabelas de código da RNDS", semente=semente, origem=SINTETICOS)
     s1 += "-- system http://www.saude.gov.br/fhir/r4/CodeSystem/BRDose\n"
     s1 += "-- sigla = abreviação usada nas Regras de entrada de dados do PNI (D1, DU, REF...)\n"
     s1 += inserts("rnds_dose", ["codigo", "descricao", "sigla"], DOSES)
@@ -613,7 +655,8 @@ def main():
     fab_id = {n: _id_por_cod[c] for n, c in FABRICANTE_COD.items()}
 
     # ---------------- seed-02: catálogo e calendário ----------------
-    s2 = CAB.format(titulo="catálogo de vacinas, calendário e unidades", semente=semente)
+    s2 = CAB.format(titulo="catálogo de vacinas, calendário e unidades", semente=semente,
+                    origem="Unidades reais: dados abertos do Recife (SESAU), licença ODbL")
     vac_rows, doenca_rows, vd_rows, esq_rows, dose_rows = [], [], [], [], []
     doencas = {}
     vac_id, esq_idx, dose_idx = {}, {}, {}  # dose_idx[(vacina, n_esquema, numero)] = (id_dose, dose)
@@ -679,32 +722,55 @@ def main():
     s2 += inserts("fonte_dados", ["id_fonte", "nome", "descricao", "sistema_origem", "status"],
                   [(1, "RNDS (simulada)", "Registros de Imunobiológico Administrado sintéticos no formato da RNDS",
                     "RNDS – Rede Nacional de Dados em Saúde", "ATIVA")])
-    uni_rows, cnes_set = [], set()
-    for i, (nome, tipo, ds, end, lat, lon) in enumerate(UNIDADES, start=1):
+    # Posições da simulação (1..11 reais, 12 = maternidade fictícia). Os sorteios de CNES e
+    # telefone só valem para a maternidade; nas outras mantêm a sequência da população.
+    reais = ler_unidades()
+    simulacao = unidades_da_simulacao(reais)
+    perfis = [perfil for _, perfil in UNIDADES_SIMULACAO] + [MATERNIDADE[1]]
+    uni_rows, uv, cnes_set = [], [], set()
+    for i, perfil in enumerate(perfis, start=1):
         while True:
             cnes = "99" + "".join(str(rng.randint(0, 9)) for _ in range(5))
             if cnes not in cnes_set:
                 cnes_set.add(cnes)
                 break
-        uni_rows.append((i, nome, cnes, tipo, ds, True, end,
-                         f"(81) 3355-{rng.randint(1000, 9999)}", lat, lon, HORARIO_SALA[tipo]))
-    s2 += inserts("unidade_saude", ["id_unidade", "nome", "cnes", "tipo_unidade", "distrito_sanitario",
-                                    "possui_sala_vacina", "endereco", "telefone", "latitude", "longitude",
-                                    "horario_funcionamento"],
-                  uni_rows)
-    uv = []
-    for u in uni_rows:
+        fone = f"(81) 3355-{rng.randint(1000, 9999)}"
+        if perfil == "MATERNIDADE":
+            nome, tipo, ds, end, lat, lon, horario = MATERNIDADE
+        else:
+            nome, cnes, tipo, ds, end, fone, lat, lon, horario = simulacao[i - 1]
+        uni_rows.append((i, nome, cnes, tipo, ds, True, end, fone, lat, lon, horario))
+
+    def disponibilidades(id_unidade, perfil, sorteio):
         for v in VACINAS:
-            if u[3] == "MATERNIDADE" and v["nome"] not in ("BCG", "Hepatite B"):
+            if perfil == "MATERNIDADE" and v["nome"] not in ("BCG", "Hepatite B"):
                 continue
             disp = "DISPONIVEL"
-            if v["nome"] == "BCG" and u[3] == "USF":
-                disp = "TEMPORARIAMENTE_INDISPONIVEL"  # exemplo: BCG só em salas de referência
-            elif rng.random() < 0.06:
+            if v["nome"] == "BCG" and perfil == "COMUM":
+                disp = "TEMPORARIAMENTE_INDISPONIVEL"
+            elif sorteio.random() < 0.06:
                 disp = "INDISPONIVEL"
-            uv.append((u[0], vac_id[v["nome"]], disp, None, datetime(2026, 11, 3, 8, 0)))
-    s2 += inserts("unidade_vacina", ["id_unidade", "id_vacina", "disponibilidade", "observacao",
-                                     "data_atualizacao"], uv)
+            yield (id_unidade, vac_id[v["nome"]], disp, AVISO_SIMULADO, datetime(2026, 11, 3, 8, 0))
+
+    for i, perfil in enumerate(perfis, start=1):
+        uv.extend(disponibilidades(i, perfil, rng))
+
+    # As demais unidades reais não entram na população: sorteio próprio, sem mexer na dela.
+    na_simulacao = {u[1] for u in simulacao}
+    sorteio_extra = random.Random(f"{semente}-unidades")
+    demais = []
+    for u in (u for u in reais if u[1] is None or u[1] not in na_simulacao):
+        nome, cnes, tipo, ds, end, fone, lat, lon, horario = u
+        id_unidade = len(uni_rows) + len(demais) + 1
+        demais.append((id_unidade, nome, cnes, tipo, ds, True, end, fone, lat, lon, horario))
+        uv.extend(disponibilidades(id_unidade, "COMUM", sorteio_extra))
+
+    colunas_unidade = ["id_unidade", "nome", "cnes", "tipo_unidade", "distrito_sanitario",
+                       "possui_sala_vacina", "endereco", "telefone", "latitude", "longitude",
+                       "horario_funcionamento"]
+    todas = uni_rows + demais
+    s2 += "-- [RECIFE-UV] unidades reais (dados abertos do Recife, ODbL)\n"
+    s2 += inserts("unidade_saude", colunas_unidade, [u for u in todas if u[3] != "MATERNIDADE"])
     s2 += inserts("campanha", ["id_campanha", "nome", "descricao", "data_inicio", "data_fim",
                                "publico_alvo", "status", "seletiva"],
                   [(1, "Campanha de Influenza 2026", "Vacinação anual contra a gripe",
@@ -743,8 +809,6 @@ def main():
     s2 += inserts("campanha_vacina", ["id_campanha", "id_vacina"],
                   [(1, vac_id["Influenza"])] + [(2, vac_id[v["nome"]]) for v in VACINAS
                                                if v["nome"] not in ("Influenza", "Dupla adulto (dT)")])
-    s2 += inserts("campanha_unidade", ["id_campanha", "id_unidade"],
-                  [(c, u[0]) for c in (1, 2) for u in uni_rows if u[3] != "MATERNIDADE"])
 
     # profissionais vacinadores (só CNS + CBO, como chegam no registro)
     vacinadores = {u[0]: [(gerar_cns(rng), rng.choice(CBOS)) for _ in range(3)] for u in uni_rows}
@@ -1029,7 +1093,14 @@ def main():
             caderneta[-1]["id_registro"], caderneta[-1]["situacao"] = rid, "REGISTRADA"
 
     # --- SQL seed-03 ---
-    s3 = CAB.format(titulo="dados sintéticos (pessoas, registros RNDS, caderneta simulada)", semente=semente)
+    s3 = CAB.format(titulo="dados sintéticos (pessoas, registros RNDS, caderneta simulada)", semente=semente,
+                    origem=SINTETICOS)
+    s3 += "-- maternidade FICTÍCIA e dados SORTEADOS sobre as unidades (disponibilidade e campanhas)\n"
+    s3 += inserts("unidade_saude", colunas_unidade, [u for u in todas if u[3] == "MATERNIDADE"])
+    s3 += inserts("unidade_vacina", ["id_unidade", "id_vacina", "disponibilidade", "observacao",
+                                     "data_atualizacao"], uv)
+    s3 += inserts("campanha_unidade", ["id_campanha", "id_unidade"],
+                  [(c, u[0]) for c in (1, 2) for u in todas if u[3] != "MATERNIDADE"])
     s3 += inserts("pessoa", ["id_pessoa", "nome", "cpf", "cns", "data_nascimento", "sexo", "telefone", "email"],
                   [(p["id"], p["nome"], p["cpf"], p["cns"], p["nasc"], p["sexo"], p["tel"], p["email"])
                    for p in pessoas])

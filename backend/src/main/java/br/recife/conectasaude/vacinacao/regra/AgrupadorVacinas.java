@@ -198,7 +198,8 @@ public final class AgrupadorVacinas {
                 .max(Comparator.naturalOrder())
                 .orElse(null);
 
-        LocalDate proximaDisponivel = protocolo.stream()
+        // Com dose atrasada não há data a esperar: a vacina já deve ser tomada.
+        LocalDate proximaDisponivel = temAtrasada ? null : protocolo.stream()
                 .filter(d -> d.estado() != EstadoDose.TOMADA)
                 .map(DoseTrilha::dataDisponivel)
                 .filter(Objects::nonNull)

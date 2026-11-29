@@ -97,6 +97,26 @@ class ApiTest extends BancoDeTeste {
     }
 
     @Test
+    void disponibilidadeDaBaseSinteticaChegaMarcadaComoSimulada() throws Exception {
+        String aviso = "Disponibilidade simulada, só para demonstração.";
+        mvc.perform(get("/v1/unidades?vacina=4"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.unidades[?(@.disponibilidadeVacina != 'SEM_INFORMACAO')].observacaoDisponibilidade").isNotEmpty())
+                .andExpect(jsonPath("$.unidades[?(@.disponibilidadeVacina != 'SEM_INFORMACAO')].observacaoDisponibilidade")
+                        .value(org.hamcrest.Matchers.everyItem(org.hamcrest.Matchers.is(aviso))));
+        mvc.perform(get("/v1/unidades/9"))
+                .andExpect(jsonPath("$.vacinas[*].observacao").isNotEmpty())
+                .andExpect(jsonPath("$.vacinas[*].observacao")
+                        .value(org.hamcrest.Matchers.everyItem(org.hamcrest.Matchers.is(aviso))));
+    }
+
+    @Test
+    void bcgSimuladaSoNaSalaDeReferenciaENaMaternidade() throws Exception {
+        mvc.perform(get("/v1/unidades?vacina=1&somenteDisponiveis=true"))
+                .andExpect(jsonPath("$.unidades[*].id").value(org.hamcrest.Matchers.contains(5, 12)));
+    }
+
+    @Test
     void unidadesSomenteDisponiveisERegistrosFiltradosPorVacina() throws Exception {
         mvc.perform(get("/v1/unidades?vacina=4&somenteDisponiveis=true&lat=-8.12&lng=-34.93"))
                 .andExpect(status().isOk())

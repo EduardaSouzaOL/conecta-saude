@@ -9,7 +9,7 @@ import org.hibernate.annotations.Immutable;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
-/** Unidade de saúde (na base sintética, todas fictícias, com CNES começando em 99). */
+/** Unidade de saúde: as da rede, dos dados abertos do Recife; a maternidade da base sintética é fictícia. */
 @Entity
 @Immutable
 @Table(name = "unidade_saude")

@@ -38,7 +38,7 @@ O serviço lê os registros por uma interface única, para trocar a fonte sem me
 
 ```java
 public interface FonteRegistrosVacinacao {
-    List<RegistroVacinacao> buscarPorPessoa(String cpfOuCns);
+    List<RegistroVacinacao> buscarPorPessoa(IdentificacaoPessoa pessoa);
 }
 ```
 
@@ -328,7 +328,7 @@ Depois, cada fase da seção 3 vira um pedido parecido ("chame o dados-fhir para
 | Como o Conecta repassa o login (SSO, token, CPF/CNS) | `backend-java` | Perfil `dev` com token falso; filtro de segurança isolado |
 | Banco usado pela Emprel | `dados-fhir` | MySQL 8 + Flyway, sem recursos exclusivos do MySQL |
 | Acesso à RNDS/iPES | `dados-fhir` | `FonteBancoSintetico`; `FonteRndsFhir` só com os JSON de exemplo |
-| Mapa do Conecta acessível na webview? | `frontend-web` | Mapa web próprio (Leaflet) com as 12 unidades fictícias |
+| Mapa do Conecta acessível na webview? | `frontend-web` | Mapa web próprio (Leaflet) com as unidades da base |
 | Telas e tokens do Figma | `frontend-web` | Fase 4 com estilo neutro e tokens em variáveis CSS |
 
 Várias dessas perguntas já estão nas [dúvidas para a COP](duvidas-alinhamento-cop.md) e no [14](14-integracao-conecta-recife.md) §9.
