@@ -206,7 +206,7 @@ class ContratoTest extends BancoDeTeste {
         JsonNode exUnidades = exemplo("/v1/unidades", "vipPertoDoIbura");
         assertContemItens(unidades.path("unidades"), exUnidades.path("unidades"), "id");
         assertThat(unidades.path("avisoPortaAberta")).isEqualTo(exUnidades.path("avisoPortaAberta"));
-        assertThat(unidades.path("unidades").get(0).path("id").asInt()).isEqualTo(9);
+        assertThat(unidades.path("unidades").get(0).path("id").asInt()).isEqualTo(76);
 
         JsonNode unidade = chamar("/v1/unidades/9", 4);
         assertConformeSchema(unidade, "DetalheUnidade");

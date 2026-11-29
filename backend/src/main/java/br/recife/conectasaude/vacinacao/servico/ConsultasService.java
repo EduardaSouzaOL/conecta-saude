@@ -21,6 +21,7 @@ import java.time.LocalDate;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Function;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
 import org.springframework.stereotype.Service;
@@ -77,22 +78,29 @@ public class ConsultasService {
     }
 
     public Respostas.ListaUnidades unidades(Integer idVacina, Double lat, Double lng, boolean somenteDisponiveis) {
-        Map<Integer, String> disponibilidade = idVacina == null ? Map.of()
+        Map<Integer, UnidadeVacina> daVacina = idVacina == null ? Map.of()
                 : unidadeVacinas.findByIdVacina(idVacina).stream()
-                        .collect(Collectors.toMap(UnidadeVacina::getIdUnidade, UnidadeVacina::getDisponibilidade));
+                        .collect(Collectors.toMap(UnidadeVacina::getIdUnidade, Function.identity()));
         Comparator<Respostas.UnidadeNoMapa> ordem = lat == null
                 ? Comparator.comparingInt(Respostas.UnidadeNoMapa::id)
                 : Comparator.comparing(Respostas.UnidadeNoMapa::distanciaMetros,
                         Comparator.nullsLast(Comparator.naturalOrder())).thenComparingInt(Respostas.UnidadeNoMapa::id);
         List<Respostas.UnidadeNoMapa> lista = unidades.findByPossuiSalaVacinaTrueOrderById().stream()
-                .map(u -> new Respostas.UnidadeNoMapa(u.getId(), u.getNome(), u.getTipo(), u.getEndereco(),
-                        u.getDistritoSanitario(), numero(u.getLatitude()), numero(u.getLongitude()),
-                        u.isPossuiSalaVacina(), u.getTelefone(), u.getHorarioFuncionamento(), distancia(u, lat, lng),
-                        idVacina == null ? null : disponibilidade.getOrDefault(u.getId(), "SEM_INFORMACAO")))
+                .map(u -> noMapa(u, idVacina, daVacina.get(u.getId()), distancia(u, lat, lng)))
                 .filter(u -> !somenteDisponiveis || idVacina == null || "DISPONIVEL".equals(u.disponibilidadeVacina()))
                 .sorted(ordem)
                 .toList();
         return new Respostas.ListaUnidades(lista, AVISO_PORTA_ABERTA);
+    }
+
+    private static Respostas.UnidadeNoMapa noMapa(UnidadeSaude u, Integer idVacina, UnidadeVacina oferta,
+            Integer distanciaMetros) {
+        String disponibilidade = idVacina == null ? null
+                : oferta == null ? "SEM_INFORMACAO" : oferta.getDisponibilidade();
+        return new Respostas.UnidadeNoMapa(u.getId(), u.getNome(), u.getTipo(), u.getEndereco(),
+                u.getDistritoSanitario(), numero(u.getLatitude()), numero(u.getLongitude()), u.isPossuiSalaVacina(),
+                u.getTelefone(), u.getHorarioFuncionamento(), distanciaMetros, disponibilidade,
+                oferta == null ? null : oferta.getObservacao());
     }
 
     public Respostas.DetalheUnidade unidade(int idUnidade) {
@@ -102,6 +110,7 @@ public class ConsultasService {
                 .map(uv -> new Respostas.VacinaNaUnidade(
                         new Respostas.VacinaResumo(uv.getVacina().getId(), uv.getVacina().getNome()),
                         uv.getDisponibilidade(),
+                        uv.getObservacao(),
                         SituacaoVacinalService.Mapeamento.dataHora(uv.getDataAtualizacao())))
                 .toList();
         return new Respostas.DetalheUnidade(u.getId(), u.getNome(), u.getTipo(), u.getEndereco(),

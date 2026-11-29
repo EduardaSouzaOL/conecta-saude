@@ -58,6 +58,8 @@ public final class CalculadoraSituacaoVacinal {
         this.equivalencias = Objects.requireNonNull(equivalencias);
     }
 
+    private static final int TOLERANCIA_INTERVALO_PORCENTO = 10;
+
     public ResultadoSituacao calcular(LocalDate nascimento, LocalDate hoje, List<RegistroParaRegra> registros) {
         Map<String, Integer> doseDoRegistro = dePara(nascimento, registros);
         Map<Integer, RegistroParaRegra> cumpridas = associarRegistros(registros, doseDoRegistro);
@@ -148,7 +150,9 @@ public final class CalculadoraSituacaoVacinal {
 
         // Passo 1: há registro que cumpre a dose.
         if (registro != null) {
-            return new DoseCalculada(dose, Situacao.EM_DIA, recomendada, disponivel, registro, List.of());
+            List<Aviso> orientacoes = aplicadaCedoDemais(dose, registro, pelaIdade, registroAnterior)
+                    ? List.of(Aviso.DOSE_ANTES_DO_PRAZO) : List.of();
+            return new DoseCalculada(dose, Situacao.EM_DIA, recomendada, disponivel, registro, orientacoes);
         }
         // Passo 3 [PNI-REG]: a dose seguinte só existe depois da anterior ("sem D1 não há D2").
         // A orientação só aparece quando a dose anterior já devia ter sido tomada (passou da idade
@@ -173,6 +177,25 @@ public final class CalculadoraSituacaoVacinal {
         // Doses sem idade recomendada (ex.: Hepatite B >= 7 anos, D24) ficam sempre PODE_TOMAR (nunca ATRASADA).
         Situacao situacao = (recomendada != null && hoje.isAfter(recomendada)) ? Situacao.ATRASADA : Situacao.PODE_TOMAR;
         return new DoseCalculada(dose, situacao, recomendada, disponivel, null, List.of());
+    }
+
+    /**
+     * A dose continua contando como tomada; isto só decide se a unidade precisa conferir. A idade
+     * mínima não tem tolerância; o intervalo mínimo depois da dose anterior aceita até
+     * {@value #TOLERANCIA_INTERVALO_PORCENTO}% a menos (docs/16).
+     */
+    private static boolean aplicadaCedoDemais(DoseCalendario dose, RegistroParaRegra registro,
+            LocalDate pelaIdade, RegistroParaRegra registroAnterior) {
+        if (registro.dataAplicacao().isBefore(pelaIdade)) {
+            return true;
+        }
+        if (registroAnterior == null || dose.intervaloMinimo() == null) {
+            return false;
+        }
+        LocalDate anterior = registroAnterior.dataAplicacao();
+        long exigido = ChronoUnit.DAYS.between(anterior, anterior.plus(dose.intervaloMinimo()));
+        long cumprido = ChronoUnit.DAYS.between(anterior, registro.dataAplicacao());
+        return cumprido * 100 < exigido * (100 - TOLERANCIA_INTERVALO_PORCENTO);
     }
 
     /**

@@ -15,7 +15,7 @@
 |---|---|
 | [`banco-de-dados/schema.sql`](banco-de-dados/schema.sql) | Esquema completo (MySQL 8), agora com as tabelas de terminologia da RNDS |
 | [`banco-de-dados/seed-01-terminologias-rnds.sql`](banco-de-dados/seed-01-terminologias-rnds.sql) | Códigos de dose, estratégia, via, local de aplicação e os 81 fabricantes oficiais |
-| [`banco-de-dados/seed-02-catalogo-e-calendario.sql`](banco-de-dados/seed-02-catalogo-e-calendario.sql) | 16 vacinas, doenças, esquemas e doses do calendário, de-para RNDS → vacina, 12 unidades fictícias, 2 campanhas |
+| [`banco-de-dados/seed-02-catalogo-e-calendario.sql`](banco-de-dados/seed-02-catalogo-e-calendario.sql) | 16 vacinas, doenças, esquemas e doses do calendário, de-para RNDS → vacina, 130 unidades de vacinação reais do Recife, 2 campanhas |
 | [`banco-de-dados/seed-03-dados-sinteticos.sql`](banco-de-dados/seed-03-dados-sinteticos.sql) | 412 pessoas, 129 usuários, 329 vínculos de responsável, 5.023 registros RNDS e 5.550 doses na caderneta simulada |
 | [`banco-de-dados/sintetico/`](banco-de-dados/sintetico/) | Os mesmos dados em CSV (separador `;`), 3 exemplos de `Immunization` em JSON e o [resumo de cobertura](banco-de-dados/sintetico/resumo-cobertura.md) |
 | [`banco-de-dados/referencias/regras-entrada-pni-recorte.csv`](banco-de-dados/referencias/regras-entrada-pni-recorte.csv) | Recorte da regra oficial de entrada de dados do PNI para as vacinas do app (vacina × estratégia × dose, faixa etária, aprazamento, intervalo mínimo) |
@@ -134,11 +134,22 @@ São 502 doses tomadas e não registradas, que é exatamente o público do aviso
 
 - **CPF:** 9 dígitos aleatórios + 2 dígitos verificadores válidos.
 - **CNS:** começa com 7, 8 ou 9 e satisfaz a regra do módulo 11 (soma dos dígitos × pesos 15 a 1 divisível por 11).
-- **CNES:** 7 dígitos inventados, sempre começando com `99`. As **unidades são fictícias** ("USF Fictícia Boa Vista"), com bairros e coordenadas aproximadas do Recife.
+- **CNES:** só a maternidade, que é fictícia, tem CNES inventado (começa com `99`). Ver [Unidades de saúde](#unidades-de-saúde).
 - **Nomes, telefones e e-mails** (`@example.com`) inventados. `senha_hash` é um marcador que não permite login.
 - **Lotes** começam com `SIM`.
 
 > Atenção: um CPF ou CNS aleatório com dígito válido **pode coincidir por acaso** com o de uma pessoa real. Os números não têm relação com ninguém, mas não use esta base fora do ambiente de demonstração e não a publique como se fosse dado real.
+
+## Unidades de saúde
+
+As unidades são **reais**: as 130 linhas de [Unidades de Vacinação](https://dados.recife.pe.gov.br/dataset/calendario-de-vacinacao) (recurso `80485e13`, Portal de Dados Abertos do Recife, SESAU, licença ODbL, atualizado em 02/03/2026), copiadas sem alteração em [`banco-de-dados/referencias/recife-unidades-vacinacao.csv`](banco-de-dados/referencias/recife-unidades-vacinacao.csv). Nome, CNES, distrito, endereço, telefone, horário e coordenadas vêm de lá. O gerador completa o CNES com zeros à esquerda, e uma unidade vem sem CNES.
+
+O que **não** é real, e só existe na base sintética (V4, perfis `dev` e `test`):
+
+- a **disponibilidade das vacinas por unidade** é sorteada, porque a base aberta não a traz. Cada linha leva a observação "Disponibilidade simulada, só para demonstração.", que a API entrega em `observacaoDisponibilidade` e `observacao`. A BCG fica disponível só em uma "sala de referência" escolhida para a demonstração (e na maternidade);
+- a participação das unidades nas **campanhas**;
+- a **Maternidade Fictícia Recife** (a base aberta não tem maternidade), onde ficam as doses ao nascer;
+- as doses aplicadas nas unidades: pessoas e registros continuam sintéticos.
 
 ## Exemplo de consulta: cartão de uma pessoa
 

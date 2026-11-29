@@ -161,7 +161,10 @@ public final class Respostas {
             OffsetDateTime dataUltimaSincronizacao,
             List<Aviso> avisos) {}
 
-    /** Unidade no mapa: os dois últimos campos vêm nulos sem os filtros. */
+    /**
+     * Unidade no mapa. {@code distanciaMetros}, {@code disponibilidadeVacina} e
+     * {@code observacaoDisponibilidade} vêm nulos sem os filtros.
+     */
     public record UnidadeNoMapa(
             int id,
             String nome,
@@ -174,11 +177,13 @@ public final class Respostas {
             String telefone,
             String horarioFuncionamento,
             Integer distanciaMetros,
-            String disponibilidadeVacina) {}
+            String disponibilidadeVacina,
+            String observacaoDisponibilidade) {}
 
     public record ListaUnidades(List<UnidadeNoMapa> unidades, String avisoPortaAberta) {}
 
-    public record VacinaNaUnidade(VacinaResumo vacina, String disponibilidade, OffsetDateTime dataAtualizacao) {}
+    public record VacinaNaUnidade(VacinaResumo vacina, String disponibilidade, String observacao,
+            OffsetDateTime dataAtualizacao) {}
 
     public record DetalheUnidade(
             int id,

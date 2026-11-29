@@ -8,6 +8,9 @@ Histórico de versões de [`contrato/openapi.yaml`](../contrato/openapi.yaml). M
 
 - `RegistroResumo.idRegistro` e `RegistroVacinacao.id`: de `integer` (id local) para `string`, o identificador do registro na fonte (na base sintética, `SIM-RIA-000041`).
 - `RegistroVacinacao.idDose` passa a ser a dose resolvida pelo de-para do módulo, também quando a fonte não a informa.
+- Nova orientação `DOSE_ANTES_DO_PRAZO` em doses tomadas antes da idade mínima ou com intervalo mais de 10% abaixo do mínimo.
+- Novos campos `UnidadeNoMapa.observacaoDisponibilidade` e `VacinaNaUnidade.observacao`: a ressalva que deve aparecer junto da disponibilidade (na base sintética, que é sorteada).
+- A base sintética passa a usar as unidades de vacinação reais do Recife (dados abertos, ODbL). `Unidade.tipo` inclui `UPINHA`.
 - O front precisa regerar os tipos.
 
 ## 0.9.0 · 25/11/2026 · visão por vacina, acompanhamento (SCR-06), dT 10 anos, HepB ≥ 7 anos e corte LGPD 18 anos (D24)
