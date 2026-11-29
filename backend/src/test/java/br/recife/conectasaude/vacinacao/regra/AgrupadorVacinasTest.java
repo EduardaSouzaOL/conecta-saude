@@ -99,6 +99,28 @@ class AgrupadorVacinasTest {
     }
 
     @Test
+    void proximaDataDisponivelFicaVaziaQuandoHaDoseAtrasada() {
+        List<DoseCalendario> cal = List.of(
+                dose(1, 1, "Duas doses", 1, "Vacina", 1, "P2M", "P1M15D", "P7Y", null, "DOSES", null),
+                dose(2, 1, "Duas doses", 1, "Vacina", 2, "P4M", "P3M", "P7Y", "P30D", "DOSES", null));
+        CalculadoraSituacaoVacinal calc = new CalculadoraSituacaoVacinal(cal, new Equivalencias(Map.of()));
+        LocalDate hoje = LocalDate.of(2026, 11, 24);
+
+        // Nada liberado ainda: a data é a da primeira dose que vai liberar.
+        AgrupadorVacinas.VacinaCalculada aguardando = AgrupadorVacinas
+                .agrupar(calc.calcular(LocalDate.of(2026, 10, 24), hoje, List.of())).vacinas().get(0);
+        assertThat(aguardando.proximaDataDisponivel()).isEqualTo(LocalDate.of(2026, 12, 9));
+
+        // 1ª dose atrasada: não há data a esperar, a data em que ela liberou já passou.
+        AgrupadorVacinas.VacinaCalculada atrasada = AgrupadorVacinas
+                .agrupar(calc.calcular(LocalDate.of(2026, 9, 9), hoje, List.of())).vacinas().get(0);
+        assertThat(atrasada.statusAba()).isEqualTo(AgrupadorVacinas.StatusAba.ATRASADA);
+        assertThat(atrasada.protocolo()).extracting(AgrupadorVacinas.DoseTrilha::estado)
+                .containsExactly(AgrupadorVacinas.EstadoDose.ATRASADA, AgrupadorVacinas.EstadoDose.AGUARDANDO);
+        assertThat(atrasada.proximaDataDisponivel()).isNull();
+    }
+
+    @Test
     void esquemaAtivoSubstituiEsquemaExpiradoDaMesmaVacina() {
         // Hepatite B: dose ao nascer fora da idade (esquema 2), mas esquema >= 7 anos (esquema 3) ativo
         List<DoseCalendario> cal = List.of(

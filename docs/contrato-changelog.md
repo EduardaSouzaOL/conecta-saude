@@ -21,6 +21,9 @@ Histórico de versões de [`contrato/openapi.yaml`](../contrato/openapi.yaml). M
 - **LGPD/ECA para dependentes (D24):** vínculos em `pessoa_responsavel` passam a encerrar o acesso automaticamente quando o dependente completa **18 anos** (salvo parentesco `CURADOR`/`TUTOR`). Referência oficial do MS para dependentes/dados sensíveis: `gov.br` Prata/Ouro + 2FA.
 - `info.version` 0.8.0 → 0.9.0.
 
+### Correção em 29/11/2026
+- `proximaDataDisponivel` passa a vir `null` quando a vacina tem dose `ATRASADA`, como já mostravam os exemplos. Antes o backend devolvia uma data passada.
+
 ## 0.8.0 · 25/11/2026 · modo visitante e tela "Entrar como" (demonstração)
 
 > Pedido da Duda (25/11/2026), para simular a entrada do Conecta como no protótipo do hackathon: "Entrar como" com pessoas fictícias e "Continuar sem entrar".

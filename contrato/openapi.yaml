@@ -1994,7 +1994,9 @@ components:
         proximaDataDisponivel:
           type: [string, 'null']
           format: date
-          description: Menor `dataDisponivel` dentre as doses ainda não tomadas da vacina.
+          description: |
+            Menor `dataDisponivel` dentre as doses ainda não tomadas da vacina. `null` quando há dose
+            `ATRASADA`: não há data a esperar, a vacina deve ser tomada o quanto antes.
         podeVerOndeTomar:
           type: boolean
           description: '`true` em `ATRASADA` (`AINDA_POSSO_TOMAR`) e `PODE_TOMAR`; `false` em `EM_DIA`, `PROXIMAS` e `PRAZO_ENCERRADO`.'

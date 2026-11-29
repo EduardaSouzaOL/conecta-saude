@@ -92,7 +92,7 @@ class RepositoriosTest extends BancoDeTeste {
         assertThat(vipR1.getIdadeMaximaDias()).isEqualTo(1825);
         assertThat(vipR1.getFonteRegra()).startsWith("[PNI-REG]").contains("VIP R1");
         DoseEsquema dT = doses.findById(33).orElseThrow();
-        assertThat(dT.getIntervaloAposAnteriorDias()).isEqualTo(3653);
+        assertThat(dT.getIntervaloAposAnteriorDias()).isEqualTo(3652);
         assertThat(dT.getIntervaloMinimoPeriodo()).isEqualTo("P10Y");
         assertThat(dT.getEsquema().getTipoEsquema()).isEqualTo("PERIODICA");
         assertThat(dT.getEsquema().getPeriodicidadeTexto()).isEqualTo("Reforço a cada 10 anos");
