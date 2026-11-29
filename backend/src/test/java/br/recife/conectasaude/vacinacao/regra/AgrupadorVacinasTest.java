@@ -67,7 +67,8 @@ class AgrupadorVacinasTest {
                 // Esquema com 2 doses: D1 tomada, D2 futura (reforço aos 4 anos) -> EM_DIA
                 dose(23, 11, "Febre amarela", 9, "Febre amarela", 1, "P9M", "P9M", "P5Y", null, "DOSES", null),
                 dose(24, 11, "Febre amarela", 9, "Febre amarela", 2, "P4Y", "P4Y", "P60Y", "P30D", "DOSES", null),
-                // Esquema com 2 doses: D1 tomada tarde, D2 passou da recomendada mas aguarda intervalo -> PROXIMAS
+                // Esquema com 2 doses: D1 tomada tarde, D2 passou da recomendada mas aguarda intervalo -> EM_DIA,
+                // com o pedido de atualizar a caderneta na dose
                 dose(6, 4, "Penta", 3, "Penta", 1, "P2M", "P1M15D", "P7Y", null, "DOSES", null),
                 dose(7, 4, "Penta", 3, "Penta", 2, "P4M", "P2M15D", "P7Y", "P30D", "DOSES", null),
                 // Vacina periódica (dT)
@@ -86,7 +87,11 @@ class AgrupadorVacinasTest {
         assertThat(fa.totalEtapas()).isEqualTo(2);
 
         AgrupadorVacinas.VacinaCalculada penta = res.vacinas().stream().filter(v -> v.idVacina() == 3).findFirst().orElseThrow();
-        assertThat(penta.statusAba()).isEqualTo(AgrupadorVacinas.StatusAba.PROXIMAS);
+        assertThat(penta.statusAba()).isEqualTo(AgrupadorVacinas.StatusAba.EM_DIA);
+        assertThat(penta.trilhaCard()).flatExtracting(AgrupadorVacinas.DoseTrilha::orientacoes)
+                .containsExactly(Aviso.ATUALIZAR_CADERNETA);
+        assertThat(res.resumo().emDia()).isEqualTo(2);
+        assertThat(res.resumo().proximas()).isEqualTo(1);
 
         AgrupadorVacinas.VacinaCalculada dt = res.vacinas().stream().filter(v -> v.idVacina() == 15).findFirst().orElseThrow();
         assertThat(dt.tipoEsquema()).isEqualTo("PERIODICA");
@@ -99,7 +104,7 @@ class AgrupadorVacinasTest {
     }
 
     @Test
-    void proximaDataDisponivelFicaVaziaQuandoHaDoseAtrasada() {
+    void proximaDataDisponivelFicaVaziaQuandoHaDoseLiberada() {
         List<DoseCalendario> cal = List.of(
                 dose(1, 1, "Duas doses", 1, "Vacina", 1, "P2M", "P1M15D", "P7Y", null, "DOSES", null),
                 dose(2, 1, "Duas doses", 1, "Vacina", 2, "P4M", "P3M", "P7Y", "P30D", "DOSES", null));
@@ -110,6 +115,12 @@ class AgrupadorVacinasTest {
         AgrupadorVacinas.VacinaCalculada aguardando = AgrupadorVacinas
                 .agrupar(calc.calcular(LocalDate.of(2026, 10, 24), hoje, List.of())).vacinas().get(0);
         assertThat(aguardando.proximaDataDisponivel()).isEqualTo(LocalDate.of(2026, 12, 9));
+
+        // 1ª dose já pode ser tomada: a data em que ela liberou já passou.
+        AgrupadorVacinas.VacinaCalculada liberada = AgrupadorVacinas
+                .agrupar(calc.calcular(LocalDate.of(2026, 10, 1), hoje, List.of())).vacinas().get(0);
+        assertThat(liberada.statusAba()).isEqualTo(AgrupadorVacinas.StatusAba.PODE_TOMAR);
+        assertThat(liberada.proximaDataDisponivel()).isNull();
 
         // 1ª dose atrasada: não há data a esperar, a data em que ela liberou já passou.
         AgrupadorVacinas.VacinaCalculada atrasada = AgrupadorVacinas

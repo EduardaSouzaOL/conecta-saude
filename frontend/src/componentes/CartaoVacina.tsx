@@ -7,7 +7,7 @@ import { Orientacoes } from './Orientacoes';
 
 /**
  * Cartão da vacina (protótipo "Minha Vacinação"): nome e seta, frase da situação, etapas do
- * esquema (ou a periodicidade), "Veja onde tomar essa vacina" (desabilitado em Próximas) e
+ * esquema (ou a periodicidade), "Veja onde tomar essa vacina" (desabilitado em Próxima) e
  * "Ver detalhes".
  */
 export function CartaoVacina({ idPessoa, vacina: v }: { idPessoa: number; vacina: VacinaSituacao }) {
@@ -33,7 +33,7 @@ export function CartaoVacina({ idPessoa, vacina: v }: { idPessoa: number; vacina
   );
 }
 
-/** Um só botão: abre o mapa quando já dá para tomar; em Próximas aparece desabilitado. */
+/** Um só botão: abre o mapa quando já dá para tomar; em Próxima aparece desabilitado. */
 function OndeTomar({ vacina: v }: { vacina: VacinaSituacao }) {
   const texto = 'Veja onde tomar essa vacina';
   if (v.podeVerOndeTomar) {

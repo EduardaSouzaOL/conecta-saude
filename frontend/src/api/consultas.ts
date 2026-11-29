@@ -38,9 +38,9 @@ export function usePessoasDemo() {
   return useQuery({ queryKey: ['demo'], staleTime: Infinity, queryFn: () => exigir(api.GET('/v1/demo/pessoas')) });
 }
 
-/** Só com login gov.br (D22): não pede quando a pessoa não tem o recurso. */
-export function useOuvidoria(liberada: boolean) {
-  return useQuery({ queryKey: ['ouvidoria'], enabled: liberada, queryFn: () => exigir(api.GET('/v1/ouvidoria')) });
+/** Canais da ouvidoria (RF23, D27): para qualquer forma de login. */
+export function useOuvidoria() {
+  return useQuery({ queryKey: ['ouvidoria'], queryFn: () => exigir(api.GET('/v1/ouvidoria')) });
 }
 
 /** Carteira em PDF (só com login gov.br): gerada na hora, não fica guardada (RNF04). */

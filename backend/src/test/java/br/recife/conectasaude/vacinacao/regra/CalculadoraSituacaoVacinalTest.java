@@ -93,26 +93,26 @@ class CalculadoraSituacaoVacinalTest {
         }
 
         @Test
-        void intervaloComAte10PorCentoAMenosContaSemOrientacao() {
-            // Intervalo mínimo de 30 dias: 27 dias ainda valem.
-            DoseCalculada d = penta2Com("2026-07-10", "2026-08-06");
+        void intervaloComUmDiaAMenosContaSemOrientacao() {
+            // Intervalo mínimo de 30 dias: 29 dias ainda valem.
+            DoseCalculada d = penta2Com("2026-07-10", "2026-08-08");
             assertThat(d.situacao()).isEqualTo(Situacao.EM_DIA);
             assertThat(d.orientacoes()).isEmpty();
         }
 
         @Test
-        void intervaloMaisCurtoQueAToleranciaContaMasPedeConferencia() {
-            DoseCalculada d = penta2Com("2026-07-10", "2026-08-05");
+        void intervaloComDoisDiasAMenosContaMasPedeConferencia() {
+            DoseCalculada d = penta2Com("2026-07-10", "2026-08-07");
             assertThat(d.situacao()).isEqualTo(Situacao.EM_DIA);
             assertThat(d.orientacoes()).containsExactly(Aviso.DOSE_ANTES_DO_PRAZO);
         }
 
         @Test
-        void idadeMinimaNaoTemTolerancia() {
+        void idadeMinimaTambemAceitaUmDiaAMenos() {
             // Penta D1 a partir de 1 mês e 15 dias (22/06/2026).
-            assertThat(dose(calcular("2026-11-24", registro(1, 6, "42", 3, "2026-06-22")), 6).orientacoes())
+            assertThat(dose(calcular("2026-11-24", registro(1, 6, "42", 3, "2026-06-21")), 6).orientacoes())
                     .isEmpty();
-            DoseCalculada cedo = dose(calcular("2026-11-24", registro(1, 6, "42", 3, "2026-06-21")), 6);
+            DoseCalculada cedo = dose(calcular("2026-11-24", registro(1, 6, "42", 3, "2026-06-20")), 6);
             assertThat(cedo.situacao()).isEqualTo(Situacao.EM_DIA);
             assertThat(cedo.orientacoes()).containsExactly(Aviso.DOSE_ANTES_DO_PRAZO);
         }

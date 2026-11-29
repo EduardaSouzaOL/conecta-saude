@@ -23,7 +23,7 @@ export const ABAS: Record<StatusAba, { aba: string; resumo: string; cor: string;
     vazio: 'Ainda não há vacinas em dia.',
   },
   PROXIMAS: {
-    aba: 'Próximas', resumo: 'Próximas', cor: 'proxima', slug: 'proximas',
+    aba: 'Próxima', resumo: 'Próxima', cor: 'proxima', slug: 'proximas',
     intro: 'Estas vacinas ainda não estão disponíveis, pela idade ou pelo intervalo entre as doses.',
     vazio: 'Nenhuma vacina prevista para depois.',
   },

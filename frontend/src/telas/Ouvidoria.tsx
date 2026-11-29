@@ -1,21 +1,15 @@
-import { useEu, useOuvidoria } from '../api/consultas';
+import { useOuvidoria } from '../api/consultas';
 import { Avisos } from '../componentes/Avisos';
 import { Carregando, Erro } from '../componentes/Estado';
 import { Cabecalho } from '../componentes/Layout';
-import { SoGovBr } from '../componentes/SoGovBr';
 
 const digitos = (numero: string) => numero.replace(/\D/g, '');
 
-/** Ouvidoria (RF23, D22): só com login gov.br. Textos e números vêm da API. */
+/** Ouvidoria (RF23, D27): para qualquer forma de login. Textos e números vêm da API. */
 export function Ouvidoria() {
-  const eu = useEu();
-  const liberada = eu.data?.recursos.ouvidoria === true;
-  const ouvidoria = useOuvidoria(liberada);
+  const ouvidoria = useOuvidoria();
 
   const corpo = () => {
-    if (eu.isPending) return <Carregando />;
-    if (eu.isError) return <Erro erro={eu.error} tentarDeNovo={() => eu.refetch()} />;
-    if (!liberada) return <SoGovBr recurso="ver os canais da ouvidoria" />;
     if (ouvidoria.isPending) return <Carregando />;
     if (ouvidoria.isError) return <Erro erro={ouvidoria.error} tentarDeNovo={() => ouvidoria.refetch()} />;
     return (

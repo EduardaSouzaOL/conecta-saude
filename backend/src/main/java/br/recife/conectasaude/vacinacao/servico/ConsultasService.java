@@ -70,7 +70,7 @@ public class ConsultasService {
                 .toList();
         boolean govBr = metodoLogin == MetodoLogin.GOV_BR;
         return new Respostas.Eu(SituacaoVacinalService.Mapeamento.pessoa(eu), dependentes, metodoLogin.name(),
-                new Respostas.Recursos(govBr, govBr));
+                new Respostas.Recursos(govBr));
     }
 
     public Respostas.ListaUnidades unidades(Integer idVacina, Double lat, Double lng) {

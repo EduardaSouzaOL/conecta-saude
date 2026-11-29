@@ -77,7 +77,7 @@ test('fluxo completo navegando só por toques', async ({ page }) => {
   await page.getByRole('link', { name: 'Ver a dose' }).first().click();
   await expect(page.getByText('Protocolo')).toBeVisible();
 
-  // Carteira em PDF e ouvidoria (login gov.br)
+  // Carteira em PDF (login gov.br) e ouvidoria (qualquer login)
   await page.getByRole('link', { name: 'Início' }).click();
   const baixando = page.waitForEvent('download');
   await page.getByRole('button', { name: /Baixar carteira em PDF/ }).click();

@@ -2,6 +2,16 @@
 
 Histórico de versões de [`contrato/openapi.yaml`](../contrato/openapi.yaml). Mudança que quebra compatibilidade sobe a versão em `info.version` e é descrita aqui. Quem mantém: agente `contrato-api` ([15](15-proposta-agentes-implementacao.md), seção 2).
 
+## 0.11.0 · 29/11/2026 · respostas da Duda: tolerância, abas e ouvidoria (D27)
+
+**Mudança que quebra compatibilidade.**
+
+- `Recursos.ouvidoria` saiu: `GET /v1/ouvidoria` vale para qualquer login (gov.br, e-mail ou outro) e não responde mais 403. A carteira em PDF continua só com gov.br.
+- `DOSE_ANTES_DO_PRAZO`: a folga de 10% saiu. A dose registrada até 1 dia antes da idade mínima ou do intervalo mínimo conta sem aviso; antes disso, conta com o aviso.
+- `statusAba`: a vacina com alguma dose tomada e `ATUALIZAR_CADERNETA` passa de `PROXIMAS` para `EM_DIA` (muda também `resumoVacinas`).
+- `proximaDataDisponivel` vem `null` também quando há dose `DISPONIVEL` (antes trazia a data, já passada, em que ela liberou).
+- O front precisa regerar os tipos.
+
 ## 0.10.0 · 29/11/2026 · identidade do registro vem da fonte
 
 **Mudança que quebra compatibilidade.** Um registro vindo direto da RNDS não tem id no banco do módulo e era descartado pelo cálculo.

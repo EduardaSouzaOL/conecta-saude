@@ -25,11 +25,13 @@ Para cada dose do calendário da pessoa, o app aplica o **primeiro** passo que s
 | 6 | Nenhum dos anteriores, e a pessoa já passou da **idade recomendada** | **Atrasada** | [CNV-2026] |
 | 7 | Nenhum dos anteriores | **Já pode tomar** | [PNI-REG] + [CNV-2026] |
 
-**Dose registrada antes do prazo** (decisão de 29/11/2026, **a confirmar com a Duda**; não vem das fontes oficiais da D19): o registro **sempre conta como tomada**. Ganha a orientação `DOSE_ANTES_DO_PRAZO` quando:
-- a data é anterior à **idade mínima** (sem tolerância); ou
-- o intervalo desde a dose anterior ficou **mais de 10% abaixo** do intervalo mínimo (ex.: com 60 dias, 54 ainda valem sem aviso).
+**Dose registrada antes do prazo** (D27, 29/11/2026; não vem das fontes oficiais da D19): o registro **sempre conta como tomada**. Ganha a orientação `DOSE_ANTES_DO_PRAZO` quando a data é mais de **1 dia** anterior:
+- à **idade mínima**; ou
+- ao **intervalo mínimo** desde a dose anterior (ex.: com 60 dias, 59 ainda valem sem aviso).
 
-A tolerância não antecipa a data em que a próxima dose fica disponível.
+A folga de 1 dia não antecipa a data em que a próxima dose fica disponível **[a confirmar com a Duda]**.
+
+**Aba da vacina** (D24, D27): vale a primeira que se aplica entre dose atrasada ("Atrasada"), dose liberada ("Já posso tomar"), prazo encerrado (à parte, em "Atrasada"), alguma dose tomada ("Em dia", mesmo com o pedido de atualizar a caderneta) e, sem nenhuma, "Próxima".
 
 **Data em que fica disponível** = a mais tarde entre:
 - nascimento + idade mínima da dose;

@@ -45,7 +45,7 @@ public class ControleDeAcesso {
     }
 
     /**
-     * Carteira em PDF e ouvidoria só para quem entrou com gov.br (D22); senão lança
+     * Carteira em PDF só para quem entrou com gov.br (D22); senão lança
      * {@link LoginGovBrNecessarioException}. Vem antes do teste de acesso à pessoa.
      */
     public void exigirLoginGovBr() {
