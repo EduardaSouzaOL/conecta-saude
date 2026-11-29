@@ -1,10 +1,10 @@
 openapi: 3.1.0
 info:
   title: Minha vacinação · API do ConectaSaúde Recife
-  version: 0.10.0
+  version: 0.11.0
   summary: Situação vacinal, histórico de doses, lembretes, unidades, campanhas e vacinas para o módulo "Minha vacinação" do Conecta Recife.
   description: |
-    Contrato **v0.10.0** do microsserviço do módulo "Minha vacinação" (decisão D14). É a fonte de verdade
+    Contrato **v0.11.0** do microsserviço do módulo "Minha vacinação" (decisão D14). É a fonte de verdade
     para o backend (Spring Boot) e para o front web (React + TypeScript, D12/D15).
 
     Regras que valem para toda a API:
@@ -27,10 +27,10 @@ info:
       só enquanto a dose está dentro da idade oficial; lembrete de campanha (e `elegivel`) só para
       quem está na faixa etária da campanha e, se a campanha é seletiva, tem dose a fazer de uma
       vacina dela. Nome da dose (`nomeDose`) pela descrição oficial da RNDS (BRDose).
-    - **Carteira em PDF e ouvidoria só com login gov.br (D22):** `GET /v1/pessoas/{idPessoa}/carteira.pdf`
-      e `GET /v1/ouvidoria` respondem 403 (`/problemas/login-gov-br-necessario`) para quem entrou no
-      Conecta com e-mail ou outra forma. `GET /v1/eu` diz como a pessoa entrou (`metodoLogin`) e o
-      que ela pode usar (`recursos`), para o front decidir o que mostrar.
+    - **Carteira em PDF só com login gov.br (D22):** `GET /v1/pessoas/{idPessoa}/carteira.pdf`
+      responde 403 (`/problemas/login-gov-br-necessario`) para quem entrou no Conecta com e-mail ou
+      outra forma. `GET /v1/eu` diz como a pessoa entrou (`metodoLogin`) e o que ela pode usar
+      (`recursos`), para o front decidir o que mostrar. A ouvidoria vale para qualquer login (D27).
     - A pessoa logada só acessa os próprios dados e os dos dependentes vinculados a ela
       (`pessoa_responsavel`, com corte automático aos 18 anos pela LGPD/ECA, salvo `CURADOR`/`TUTOR`, D24).
       Outra pessoa devolve **403**.
@@ -74,8 +74,10 @@ tags:
     description: Campanhas vigentes e elegibilidade (RF18)
   - name: Vacinas
     description: Catálogo de vacinas e doenças que elas previnem (RF22)
+  - name: Ouvidoria
+    description: Canais de ouvidoria (RF23), para qualquer forma de login (D27)
   - name: Só com login gov.br
-    description: Carteira de vacinação em PDF (RF09) e canal de ouvidoria (RF23), só para quem entrou com gov.br (D22)
+    description: Carteira de vacinação em PDF (RF09), só para quem entrou com gov.br (D22)
 
 paths:
   /v1/eu:
@@ -88,7 +90,7 @@ paths:
         (RF01, RF02). É o ponto de entrada do módulo: o front usa os ids daqui nas outras chamadas.
 
         Também diz como a pessoa entrou no Conecta (`metodoLogin`) e o que ela pode usar
-        (`recursos`, D22): a carteira em PDF e a ouvidoria só ficam disponíveis com login gov.br.
+        (`recursos`, D22): a carteira em PDF só fica disponível com login gov.br.
       responses:
         '200':
           description: Pessoa logada e dependentes
@@ -113,9 +115,8 @@ paths:
                     metodoLogin: GOV_BR
                     recursos:
                       carteiraPdf: true
-                      ouvidoria: true
                 loginComEmail:
-                  summary: A mesma Valentina, mas entrou com e-mail (sem carteira em PDF e sem ouvidoria)
+                  summary: A mesma Valentina, mas entrou com e-mail (sem carteira em PDF)
                   value:
                     pessoa:
                       id: 4
@@ -130,7 +131,6 @@ paths:
                     metodoLogin: EMAIL
                     recursos:
                       carteiraPdf: false
-                      ouvidoria: false
         '401':
           $ref: '#/components/responses/NaoAutenticado'
         '404':
@@ -172,7 +172,7 @@ paths:
                     `dosesForaDaIdade` e a dT sem `dataDisponivel` não geram lembrete. Heitor tem 4
                     doses atrasadas. A VIP D3 dele fica disponível em 07/12/2026, fora da janela de
                     7 dias (até 01/12/2026), e não gera lembrete "em breve": aparece só na aba
-                    "Próximas". A Meningo C D2 dele não gera lembrete próprio porque não tem
+                    "Próxima". A Meningo C D2 dele não gera lembrete próprio porque não tem
                     `dataDisponivel` (falta a D1): o lembrete é o da Meningo C D1, atrasada. A
                     Multivacinação 2026 (público de 0 a 14 anos, 11 meses e 29 dias) gera lembrete só
                     para o Heitor, que está na faixa etária e tem doses atrasadas de vacinas da
@@ -322,7 +322,7 @@ paths:
                     dataUltimaAtualizacao: '2026-11-11T14:56:00-03:00'
                     dataUltimaSincronizacao: '2026-11-24T06:00:00-03:00'
                     resumo: { atrasadas: 4, podeTomar: 0, emDia: 8, aindaNaoDisponiveis: 3 }
-                    resumoVacinas: { atrasadas: 4, podeTomar: 0, emDia: 3, proximas: 2 }
+                    resumoVacinas: { atrasadas: 4, podeTomar: 0, emDia: 4, proximas: 1 }
                     proximaDose:
                       { idDose: 11, idEsquema: 5, vacina: { id: 4, nome: Poliomielite inativada (VIP) }, numeroDose: 3, nomeDose: 3ª dose, descricao: 6 meses, situacao: AINDA_NAO_DISPONIVEL, dataRecomendada: '2026-11-07', dataDisponivel: '2026-12-07', registro: null, orientacoes: [{ codigo: ATUALIZAR_CADERNETA, mensagem: 'Procure uma unidade de saúde para atualizar sua caderneta.' }] }
                     vacinaDestaqueHome:
@@ -396,7 +396,7 @@ paths:
                     dataUltimaAtualizacao: '2026-10-31T16:21:00-03:00'
                     dataUltimaSincronizacao: '2026-11-24T06:00:00-03:00'
                     resumo: { atrasadas: 1, podeTomar: 1, emDia: 2, aindaNaoDisponiveis: 1 }
-                    resumoVacinas: { atrasadas: 1, podeTomar: 1, emDia: 0, proximas: 1 }
+                    resumoVacinas: { atrasadas: 1, podeTomar: 1, emDia: 1, proximas: 0 }
                     proximaDose:
                       { idDose: 7, idEsquema: 4, vacina: { id: 3, nome: Penta (DTP/Hib/HB) }, numeroDose: 2, nomeDose: 2ª dose, descricao: 4 meses, situacao: AINDA_NAO_DISPONIVEL, dataRecomendada: '2026-11-13', dataDisponivel: '2026-11-25', registro: null, orientacoes: [{ codigo: ATUALIZAR_CADERNETA, mensagem: 'Procure uma unidade de saúde para atualizar sua caderneta.' }] }
                     vacinaDestaqueHome: null
@@ -414,7 +414,7 @@ paths:
                           - { idDose: 20, idEsquema: 8, numeroDose: 2, nomeDose: 2ª dose, descricao: 5 meses, estado: DISPONIVEL, dataRecomendada: '2026-12-13', dataDisponivel: '2026-11-19', registro: null, orientacoes: [] }
                         dataUltimaDose: '2026-10-20'
                         periodicidadeTexto: null
-                        proximaDataDisponivel: '2026-11-19'
+                        proximaDataDisponivel: null
                         podeVerOndeTomar: true
                     doses:
                       - { idDose: 6, idEsquema: 4, vacina: { id: 3, nome: Penta (DTP/Hib/HB) }, numeroDose: 1, nomeDose: 1ª dose, descricao: 2 meses, situacao: EM_DIA, dataRecomendada: '2026-09-13', dataDisponivel: '2026-08-28', registro: { idRegistro: SIM-RIA-000611, dataAplicacao: '2026-10-26', transcricao: false, unidade: { id: 1, nome: USF Cabanga } }, orientacoes: [] }
@@ -1367,16 +1367,15 @@ paths:
           $ref: '#/components/responses/NaoAutenticado'
   /v1/ouvidoria:
     get:
-      tags: [Só com login gov.br]
+      tags: [Ouvidoria]
       operationId: obterOuvidoria
-      summary: Canais de ouvidoria (só com login gov.br)
+      summary: Canais de ouvidoria
       description: |
         Canais de ouvidoria para quando a unidade de saúde se recusa a atualizar (transcrever) a
-        caderneta ou há outro problema no atendimento de vacinação (RF23, D22). O texto e os canais vêm
+        caderneta ou há outro problema no atendimento de vacinação (RF23). O texto e os canais vêm
         prontos; o front mostra sem mudar a redação.
 
-        - **Só com login gov.br:** quem entrou com e-mail ou outra forma recebe **403**
-          `/problemas/login-gov-br-necessario` (D22).
+        - **Qualquer forma de login** (D27): gov.br, e-mail ou outra.
         - Canais (confirmados em 25/11/2026): Ouvidoria Municipal de Saúde do Recife (0800 281 1520),
           WhatsApp ConectaZap ((81) 9117-1407, opção Atendimento e depois Ouvidoria SUS) e
           Ouvidoria-Geral do SUS (OuvSUS, 136).
@@ -1415,15 +1414,6 @@ paths:
                     avisos: []
         '401':
           $ref: '#/components/responses/NaoAutenticado'
-        '403':
-          description: Sem login gov.br
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problema'
-              examples:
-                semGovBr:
-                  $ref: '#/components/examples/LoginGovBrNecessario'
 
 components:
   examples:
@@ -1578,14 +1568,11 @@ components:
     Recursos:
       type: object
       description: O que a pessoa logada pode usar, conforme o método de login (D22)
-      required: [carteiraPdf, ouvidoria]
+      required: [carteiraPdf]
       properties:
         carteiraPdf:
           type: boolean
           description: '`true` só com login gov.br: pode baixar `GET /v1/pessoas/{idPessoa}/carteira.pdf`'
-        ouvidoria:
-          type: boolean
-          description: '`true` só com login gov.br: pode ver `GET /v1/ouvidoria`'
 
     ListaPessoasDemo:
       type: object
@@ -1870,7 +1857,7 @@ components:
         - `ATUALIZAR_CADERNETA`: passou da idade recomendada, mas o intervalo mínimo depois da dose
           anterior ainda não foi cumprido.
         - `DOSE_ANTES_DO_PRAZO`: a dose tem registro (conta como tomada), mas a data é anterior à idade
-          mínima, ou o intervalo desde a dose anterior ficou mais de 10% abaixo do mínimo.
+          mínima ou ao intervalo mínimo desde a dose anterior por mais de 1 dia.
       enum: [REGRA_EM_ALINHAMENTO, PREVISAO_DE_ROTINA, CARTAO_DESATUALIZADO, ATRASO_REGISTRO, DOSE_FORA_DA_IDADE, DOSE_ANTERIOR_SEM_REGISTRO, ATUALIZAR_CADERNETA, DOSE_ANTES_DO_PRAZO]
 
     Aviso:
@@ -1901,7 +1888,9 @@ components:
       type: string
       description: |
         Aba em que a vacina aparece (RULE-01, nunca "não posso tomar"):
-        `ATRASADA` → `PODE_TOMAR` → `EM_DIA` → `PROXIMAS`.
+        `ATRASADA` → `PODE_TOMAR` → `EM_DIA` → `PROXIMAS`. Sem dose atrasada nem disponível, a vacina
+        com alguma dose tomada fica em `EM_DIA`, mesmo com `ATUALIZAR_CADERNETA` (D27); sem nenhuma,
+        em `PROXIMAS` (no app, aba "Próxima").
       enum: [ATRASADA, PODE_TOMAR, EM_DIA, PROXIMAS]
 
     SubsecaoAtrasada:
@@ -2004,7 +1993,7 @@ components:
           format: date
           description: |
             Menor `dataDisponivel` dentre as doses ainda não tomadas da vacina. `null` quando há dose
-            `ATRASADA`: não há data a esperar, a vacina deve ser tomada o quanto antes.
+            `ATRASADA` ou `DISPONIVEL`: não há data a esperar, a vacina já pode ser tomada.
         podeVerOndeTomar:
           type: boolean
           description: '`true` em `ATRASADA` (`AINDA_POSSO_TOMAR`) e `PODE_TOMAR`; `false` em `EM_DIA`, `PROXIMAS` e `PRAZO_ENCERRADO`.'
@@ -2499,7 +2488,7 @@ components:
           `dataReferencia` 24/11/2026, até 01/12/2026). O Ministério da Saúde não define
           antecedência para lembrete; a revisão sistemática de Currie et al. (BMC Public Health
           2024;24:1753) mostra lembretes eficazes enviados de 1 a 7 dias antes e nenhum ensaio com
-          30 dias (D21, Adan, 25/11/2026). Doses mais distantes aparecem só na aba "Próximas" do front.
+          30 dias (D21, Adan, 25/11/2026). Doses mais distantes aparecem só na aba "Próxima" do front.
         - `CAMPANHA_VIGENTE`: cada campanha vigente na `dataReferencia` (as mesmas de
           `GET /v1/campanhas?vigentes=true`) **para a qual a pessoa é elegível**, com a regra de
           `Campanha.elegivel` (`true`): a pessoa está numa faixa etária da campanha e, se a

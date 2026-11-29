@@ -21,8 +21,9 @@ import java.util.stream.Collectors;
  *       → {@code ATRASADA / PRAZO_ENCERRADO} → {@code EM_DIA} → {@code PROXIMAS}.</li>
  *   <li>Vacinas em {@code PRAZO_ENCERRADO} (fora da idade máxima oficial) <b>não</b> entram no contador
  *       {@link Resumo#atrasadas()} nem em {@link Resultado#destaqueHome()} (D17, D19, D21, IN-2026).</li>
- *   <li>Desempate {@code EM_DIA} × {@code PROXIMAS}: esquema já iniciado (≥ 1 dose tomada) sem dose
- *       com {@code ATUALIZAR_CADERNETA} fica em {@code EM_DIA}; caso contrário, {@code PROXIMAS}.</li>
+ *   <li>Desempate {@code EM_DIA} × {@code PROXIMAS}: esquema já iniciado (≥ 1 dose tomada) fica em
+ *       {@code EM_DIA}, mesmo com o pedido {@code ATUALIZAR_CADERNETA} numa dose (D27); sem dose
+ *       tomada, {@code PROXIMAS}.</li>
  *   <li>Vacinas {@code PERIODICA} (ex.: dT a cada 10 anos) não exibem trilha no card ({@code trilhaCard}
  *       vazia, {@code etapaAtual}/{@code totalEtapas} nulos), mas mantêm {@code protocolo} completo
  *       para a linha do tempo de {@code SCR-06}.</li>
@@ -159,8 +160,6 @@ public final class AgrupadorVacinas {
         boolean temDisponivel = protocolo.stream().anyMatch(d -> d.estado() == EstadoDose.DISPONIVEL);
         boolean temPrazoEncerrado = protocolo.stream().anyMatch(d -> d.estado() == EstadoDose.PRAZO_ENCERRADO);
         boolean temTomada = protocolo.stream().anyMatch(d -> d.estado() == EstadoDose.TOMADA);
-        boolean temAtualizarCaderneta = protocolo.stream()
-                .anyMatch(d -> d.orientacoes().contains(Aviso.ATUALIZAR_CADERNETA));
 
         StatusAba statusAba;
         SubsecaoAtrasada subsecao = null;
@@ -176,7 +175,7 @@ public final class AgrupadorVacinas {
             statusAba = StatusAba.ATRASADA;
             subsecao = SubsecaoAtrasada.PRAZO_ENCERRADO;
             podeVerOndeTomar = false;
-        } else if (temTomada && !temAtualizarCaderneta) {
+        } else if (temTomada) {
             statusAba = StatusAba.EM_DIA;
             podeVerOndeTomar = false;
         } else {
@@ -198,8 +197,8 @@ public final class AgrupadorVacinas {
                 .max(Comparator.naturalOrder())
                 .orElse(null);
 
-        // Com dose atrasada não há data a esperar: a vacina já deve ser tomada.
-        LocalDate proximaDisponivel = temAtrasada ? null : protocolo.stream()
+        // Com dose atrasada ou disponível não há data a esperar: a vacina já pode ser tomada.
+        LocalDate proximaDisponivel = temAtrasada || temDisponivel ? null : protocolo.stream()
                 .filter(d -> d.estado() != EstadoDose.TOMADA)
                 .map(DoseTrilha::dataDisponivel)
                 .filter(Objects::nonNull)

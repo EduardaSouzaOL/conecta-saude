@@ -68,6 +68,14 @@ describe('Minha vacinação', () => {
     expect(screen.getByRole('tab', { name: 'Já posso tomar' })).toHaveAttribute('aria-selected', 'true');
   });
 
+  it('a aba e o resumo se chamam "Próxima", no singular', async () => {
+    renderizar('/');
+    const resumo = await screen.findByRole('list', { name: 'Resumo das vacinas' });
+    const { proximas } = situacao(115).resumoVacinas;
+    expect(within(resumo).getByRole('link', { name: `${proximas} Próxima` })).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: 'Próxima' })).toBeInTheDocument();
+  });
+
   it('vacina que ainda não pode ser tomada tem o botão do mapa desabilitado', async () => {
     renderizar('/vacinas?aba=proximas');
     await userEvent.click(await screen.findByRole('radio', { name: /Ana/ }));
@@ -93,6 +101,13 @@ describe('Detalhe da vacina', () => {
     expect(await screen.findByText('Disponibilidade simulada, só para demonstração.')).toBeInTheDocument();
   });
 
+  it('vacina que já pode ser tomada não mostra data de próxima dose', async () => {
+    const v = situacao(115).vacinas.find((x) => x.statusAba === 'PODE_TOMAR')!;
+    renderizar(`/vacinas/115/${v.vacina.id}`);
+    expect(await screen.findByText('Protocolo')).toBeInTheDocument();
+    expect(screen.queryByText(/Próxima dose liberada/)).toBeNull();
+  });
+
   it('não mostra dados de quem não é da família (403)', async () => {
     renderizar('/vacinas/5/1');
     expect(await screen.findByText('Você não tem acesso aos dados desta pessoa.')).toBeInTheDocument();
@@ -116,26 +131,16 @@ describe('Disponibilidade simulada', () => {
   });
 });
 
-describe('Recursos só com gov.br (D22)', () => {
-  it('com gov.br: botão do PDF e canais da ouvidoria', async () => {
-    const { unmount } = renderizar('/');
+describe('Carteira em PDF só com gov.br (D22)', () => {
+  it('com gov.br: botão do PDF', async () => {
+    renderizar('/');
     expect(await screen.findByRole('button', { name: /Baixar carteira em PDF/ })).toBeInTheDocument();
-    unmount();
-    renderizar('/ouvidoria');
-    const ouvidoria = respostas['/v1/ouvidoria'] as Ouvidoria;
-    for (const c of ouvidoria.canais) {
-      expect(await screen.findByRole('heading', { name: c.nome })).toBeInTheDocument();
-    }
   });
 
-  it('com e-mail: explica o gov.br, sem botão e sem canais', async () => {
-    const { unmount } = renderizar('/', 'dev-pessoa-115-email');
+  it('com e-mail: explica o gov.br, sem botão', async () => {
+    renderizar('/', 'dev-pessoa-115-email');
     expect(await screen.findByText(/baixar a carteira em PDF, entre com a sua conta gov.br/)).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Baixar carteira/ })).toBeNull();
-    unmount();
-    renderizar('/ouvidoria', 'dev-pessoa-115-email');
-    expect(await screen.findByText(/ver os canais da ouvidoria, entre com a sua conta gov.br/)).toBeInTheDocument();
-    expect(screen.queryByRole('link', { name: /Ligar/ })).toBeNull();
   });
 
   it('baixa o PDF que a API devolve', async () => {
@@ -147,6 +152,18 @@ describe('Recursos só com gov.br (D22)', () => {
     await waitFor(() => expect(clique).toHaveBeenCalled());
     expect(await criar.mock.calls[0]![0].text()).toMatch(/^%PDF/);
     clique.mockRestore();
+  });
+});
+
+describe('Ouvidoria', () => {
+  it.each([
+    ['gov.br', 'dev-pessoa-115'],
+    ['e-mail', 'dev-pessoa-115-email'],
+  ])('com %s, mostra os canais da API', async (_, token) => {
+    renderizar('/ouvidoria', token);
+    for (const c of (respostas['/v1/ouvidoria'] as Ouvidoria).canais) {
+      expect(await screen.findByRole('heading', { name: c.nome })).toBeInTheDocument();
+    }
   });
 });
 

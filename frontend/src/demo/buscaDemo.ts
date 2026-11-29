@@ -8,7 +8,7 @@ import type { Eu, ListaUnidades } from '../api/tipos';
  */
 const respostas = (dados as unknown as { respostas: Record<string, unknown> }).respostas;
 
-const SO_GOV_BR = /^\/v1\/(ouvidoria|pessoas\/\d+\/carteira\.pdf)$/;
+const SO_GOV_BR = /^\/v1\/pessoas\/\d+\/carteira\.pdf$/;
 
 function json(corpo: unknown, status = 200): Response {
   const problema = status >= 400;

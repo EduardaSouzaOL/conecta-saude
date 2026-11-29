@@ -17,7 +17,7 @@ export interface paths {
          *     (RF01, RF02). É o ponto de entrada do módulo: o front usa os ids daqui nas outras chamadas.
          *
          *     Também diz como a pessoa entrou no Conecta (`metodoLogin`) e o que ela pode usar
-         *     (`recursos`, D22): a carteira em PDF e a ouvidoria só ficam disponíveis com login gov.br.
+         *     (`recursos`, D22): a carteira em PDF só fica disponível com login gov.br.
          */
         get: operations["obterEu"];
         put?: never;
@@ -348,13 +348,12 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Canais de ouvidoria (só com login gov.br)
+         * Canais de ouvidoria
          * @description Canais de ouvidoria para quando a unidade de saúde se recusa a atualizar (transcrever) a
-         *     caderneta ou há outro problema no atendimento de vacinação (RF23, D22). O texto e os canais vêm
+         *     caderneta ou há outro problema no atendimento de vacinação (RF23). O texto e os canais vêm
          *     prontos; o front mostra sem mudar a redação.
          *
-         *     - **Só com login gov.br:** quem entrou com e-mail ou outra forma recebe **403**
-         *       `/problemas/login-gov-br-necessario` (D22).
+         *     - **Qualquer forma de login** (D27): gov.br, e-mail ou outra.
          *     - Canais (confirmados em 25/11/2026): Ouvidoria Municipal de Saúde do Recife (0800 281 1520),
          *       WhatsApp ConectaZap ((81) 9117-1407, opção Atendimento e depois Ouvidoria SUS) e
          *       Ouvidoria-Geral do SUS (OuvSUS, 136).
@@ -420,8 +419,6 @@ export interface components {
         Recursos: {
             /** @description `true` só com login gov.br: pode baixar `GET /v1/pessoas/{idPessoa}/carteira.pdf` */
             carteiraPdf: boolean;
-            /** @description `true` só com login gov.br: pode ver `GET /v1/ouvidoria` */
-            ouvidoria: boolean;
         };
         ListaPessoasDemo: {
             pessoas: components["schemas"]["PessoaDemo"][];
@@ -612,7 +609,7 @@ export interface components {
          *     - `ATUALIZAR_CADERNETA`: passou da idade recomendada, mas o intervalo mínimo depois da dose
          *       anterior ainda não foi cumprido.
          *     - `DOSE_ANTES_DO_PRAZO`: a dose tem registro (conta como tomada), mas a data é anterior à idade
-         *       mínima, ou o intervalo desde a dose anterior ficou mais de 10% abaixo do mínimo.
+         *       mínima ou ao intervalo mínimo desde a dose anterior por mais de 1 dia.
          * @enum {string}
          */
         CodigoAviso: "REGRA_EM_ALINHAMENTO" | "PREVISAO_DE_ROTINA" | "CARTAO_DESATUALIZADO" | "ATRASO_REGISTRO" | "DOSE_FORA_DA_IDADE" | "DOSE_ANTERIOR_SEM_REGISTRO" | "ATUALIZAR_CADERNETA" | "DOSE_ANTES_DO_PRAZO";
@@ -633,7 +630,9 @@ export interface components {
         TipoEsquemaVacina: "DOSES" | "PERIODICA";
         /**
          * @description Aba em que a vacina aparece (RULE-01, nunca "não posso tomar"):
-         *     `ATRASADA` → `PODE_TOMAR` → `EM_DIA` → `PROXIMAS`.
+         *     `ATRASADA` → `PODE_TOMAR` → `EM_DIA` → `PROXIMAS`. Sem dose atrasada nem disponível, a vacina
+         *     com alguma dose tomada fica em `EM_DIA`, mesmo com `ATUALIZAR_CADERNETA` (D27); sem nenhuma,
+         *     em `PROXIMAS` (no app, aba "Próxima").
          * @enum {string}
          */
         StatusAbaVacina: "ATRASADA" | "PODE_TOMAR" | "EM_DIA" | "PROXIMAS";
@@ -687,7 +686,7 @@ export interface components {
             /**
              * Format: date
              * @description Menor `dataDisponivel` dentre as doses ainda não tomadas da vacina. `null` quando há dose
-             *     `ATRASADA`: não há data a esperar, a vacina deve ser tomada o quanto antes.
+             *     `ATRASADA` ou `DISPONIVEL`: não há data a esperar, a vacina já pode ser tomada.
              */
             proximaDataDisponivel: string | null;
             /** @description `true` em `ATRASADA` (`AINDA_POSSO_TOMAR`) e `PODE_TOMAR`; `false` em `EM_DIA`, `PROXIMAS` e `PRAZO_ENCERRADO`. */
@@ -962,7 +961,7 @@ export interface components {
          *       `dataReferencia` 24/11/2026, até 01/12/2026). O Ministério da Saúde não define
          *       antecedência para lembrete; a revisão sistemática de Currie et al. (BMC Public Health
          *       2024;24:1753) mostra lembretes eficazes enviados de 1 a 7 dias antes e nenhum ensaio com
-         *       30 dias (D21, Adan, 25/11/2026). Doses mais distantes aparecem só na aba "Próximas" do front.
+         *       30 dias (D21, Adan, 25/11/2026). Doses mais distantes aparecem só na aba "Próxima" do front.
          *     - `CAMPANHA_VIGENTE`: cada campanha vigente na `dataReferencia` (as mesmas de
          *       `GET /v1/campanhas?vigentes=true`) **para a qual a pessoa é elegível**, com a regra de
          *       `Campanha.elegivel` (`true`): a pessoa está numa faixa etária da campanha e, se a
@@ -1580,15 +1579,6 @@ export interface operations {
                 };
             };
             401: components["responses"]["NaoAutenticado"];
-            /** @description Sem login gov.br */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["Problema"];
-                };
-            };
         };
     };
 }

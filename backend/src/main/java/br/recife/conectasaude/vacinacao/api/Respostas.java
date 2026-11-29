@@ -20,7 +20,7 @@ public final class Respostas {
     /** {@code metodoLogin} e {@code recursos}: o que a pessoa pode usar conforme o login (D22). */
     public record Eu(PessoaResumo pessoa, List<Dependente> dependentes, String metodoLogin, Recursos recursos) {}
 
-    public record Recursos(boolean carteiraPdf, boolean ouvidoria) {}
+    public record Recursos(boolean carteiraPdf) {}
 
     /** Tela "Entrar como" (só perfil dev): pessoa sintética para escolher, sem CPF nem CNS. */
     public record PessoaDemo(int id, String nome, LocalDate dataNascimento, String idade, String resumo,

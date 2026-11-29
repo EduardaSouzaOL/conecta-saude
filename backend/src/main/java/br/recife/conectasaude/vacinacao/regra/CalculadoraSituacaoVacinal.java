@@ -58,7 +58,7 @@ public final class CalculadoraSituacaoVacinal {
         this.equivalencias = Objects.requireNonNull(equivalencias);
     }
 
-    private static final int TOLERANCIA_INTERVALO_PORCENTO = 10;
+    private static final int TOLERANCIA_DIAS = 1;
 
     public ResultadoSituacao calcular(LocalDate nascimento, LocalDate hoje, List<RegistroParaRegra> registros) {
         Map<String, Integer> doseDoRegistro = dePara(nascimento, registros);
@@ -181,21 +181,19 @@ public final class CalculadoraSituacaoVacinal {
 
     /**
      * A dose continua contando como tomada; isto só decide se a unidade precisa conferir. A idade
-     * mínima não tem tolerância; o intervalo mínimo depois da dose anterior aceita até
-     * {@value #TOLERANCIA_INTERVALO_PORCENTO}% a menos (docs/16).
+     * mínima e o intervalo mínimo depois da dose anterior aceitam até {@value #TOLERANCIA_DIAS} dia
+     * a menos (docs/16).
      */
     private static boolean aplicadaCedoDemais(DoseCalendario dose, RegistroParaRegra registro,
             LocalDate pelaIdade, RegistroParaRegra registroAnterior) {
-        if (registro.dataAplicacao().isBefore(pelaIdade)) {
-            return true;
+        LocalDate minima = pelaIdade;
+        if (registroAnterior != null && dose.intervaloMinimo() != null) {
+            LocalDate peloIntervalo = registroAnterior.dataAplicacao().plus(dose.intervaloMinimo());
+            if (peloIntervalo.isAfter(minima)) {
+                minima = peloIntervalo;
+            }
         }
-        if (registroAnterior == null || dose.intervaloMinimo() == null) {
-            return false;
-        }
-        LocalDate anterior = registroAnterior.dataAplicacao();
-        long exigido = ChronoUnit.DAYS.between(anterior, anterior.plus(dose.intervaloMinimo()));
-        long cumprido = ChronoUnit.DAYS.between(anterior, registro.dataAplicacao());
-        return cumprido * 100 < exigido * (100 - TOLERANCIA_INTERVALO_PORCENTO);
+        return registro.dataAplicacao().isBefore(minima.minusDays(TOLERANCIA_DIAS));
     }
 
     /**

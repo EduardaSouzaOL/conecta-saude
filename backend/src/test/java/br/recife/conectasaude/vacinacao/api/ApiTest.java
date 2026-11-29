@@ -205,17 +205,17 @@ class ApiTest extends BancoDeTeste {
         mvc.perform(comToken(get("/v1/eu"), 4)).andExpect(status().isOk())
                 .andExpect(jsonPath("$.metodoLogin").value("GOV_BR"))
                 .andExpect(jsonPath("$.recursos.carteiraPdf").value(true))
-                .andExpect(jsonPath("$.recursos.ouvidoria").value(true));
+                .andExpect(jsonPath("$.recursos.ouvidoria").doesNotExist());
         mvc.perform(comTokenEmail(get("/v1/eu"), 4)).andExpect(status().isOk())
                 .andExpect(jsonPath("$.pessoa.id").value(4))
                 .andExpect(jsonPath("$.metodoLogin").value("EMAIL"))
                 .andExpect(jsonPath("$.recursos.carteiraPdf").value(false))
-                .andExpect(jsonPath("$.recursos.ouvidoria").value(false));
+                .andExpect(jsonPath("$.recursos.ouvidoria").doesNotExist());
     }
 
     @Test
-    void carteiraPdfEOuvidoriaSoComLoginGovBr() throws Exception {
-        for (String caminho : new String[] {"/v1/ouvidoria", "/v1/pessoas/4/carteira.pdf", "/v1/pessoas/5/carteira.pdf"}) {
+    void carteiraPdfSoComLoginGovBr() throws Exception {
+        for (String caminho : new String[] {"/v1/pessoas/4/carteira.pdf", "/v1/pessoas/5/carteira.pdf"}) {
             mvc.perform(comTokenEmail(get(caminho), 4)).andExpect(status().isForbidden())
                     .andExpect(content().contentTypeCompatibleWith("application/problem+json"))
                     .andExpect(jsonPath("$.type").value("/problemas/login-gov-br-necessario"))
@@ -225,6 +225,12 @@ class ApiTest extends BancoDeTeste {
         // O teste de login vem antes do acesso: com e-mail, até pessoa sem vínculo dá o mesmo 403
         mvc.perform(comTokenEmail(get("/v1/pessoas/48/carteira.pdf"), 4)).andExpect(status().isForbidden())
                 .andExpect(jsonPath("$.type").value("/problemas/login-gov-br-necessario"));
+    }
+
+    @Test
+    void ouvidoriaParaQuemEntrouComGovBrOuComEmail() throws Exception {
+        mvc.perform(comTokenEmail(get("/v1/ouvidoria"), 4)).andExpect(status().isOk());
+        mvc.perform(get("/v1/ouvidoria")).andExpect(status().isUnauthorized());
         mvc.perform(comToken(get("/v1/ouvidoria"), 4)).andExpect(status().isOk())
                 .andExpect(jsonPath("$.canais[0].telefone").value("0800 281 1520"))
                 .andExpect(jsonPath("$.canais[1].whatsapp").value("(81) 9117-1407"))

@@ -145,7 +145,7 @@ class ContratoTest extends BancoDeTeste {
         assertConformeSchema(real, "Eu");
         assertThat(real).isEqualTo(exemplo("/v1/eu", "responsavelComUmFilho"));
 
-        // D22: a mesma pessoa logada com e-mail não tem carteira em PDF nem ouvidoria
+        // D22: a mesma pessoa logada com e-mail não tem carteira em PDF
         JsonNode comEmail = chamarComToken("/v1/eu", "dev-pessoa-4-email");
         assertConformeSchema(comEmail, "Eu");
         JsonNode exEmail = exemplo("/v1/eu", "loginComEmail");
@@ -163,9 +163,11 @@ class ContratoTest extends BancoDeTeste {
 
     @Test
     void ouvidoriaBateComOExemplo() throws Exception {
-        JsonNode real = chamar("/v1/ouvidoria", 4);
-        assertConformeSchema(real, "Ouvidoria");
-        assertThat(real).isEqualTo(exemplo("/v1/ouvidoria", "padrao"));
+        for (String token : List.of("dev-pessoa-4", "dev-pessoa-4-email")) {
+            JsonNode real = chamarComToken("/v1/ouvidoria", token);
+            assertConformeSchema(real, "Ouvidoria");
+            assertThat(real).as(token).isEqualTo(exemplo("/v1/ouvidoria", "padrao"));
+        }
     }
 
     /** O 403 de login gov.br é igual ao exemplo do contrato (D22). */
@@ -173,12 +175,10 @@ class ContratoTest extends BancoDeTeste {
     void erroDeLoginGovBrBateComOExemplo() throws Exception {
         JsonNode esperado = contrato.path("components").path("examples").path("LoginGovBrNecessario").path("value");
         assertThat(esperado.isMissingNode()).isFalse();
-        for (String caminho : List.of("/v1/ouvidoria", "/v1/pessoas/4/carteira.pdf")) {
-            ObjectNode real = (ObjectNode) chamarComToken(caminho, "dev-pessoa-4-email");
-            assertConformeSchema(real, "Problema");
-            real.remove("instance"); // o Spring acrescenta o caminho chamado; o exemplo não traz
-            assertThat(real).as(caminho).isEqualTo(esperado);
-        }
+        ObjectNode real = (ObjectNode) chamarComToken("/v1/pessoas/4/carteira.pdf", "dev-pessoa-4-email");
+        assertConformeSchema(real, "Problema");
+        real.remove("instance"); // o Spring acrescenta o caminho chamado; o exemplo não traz
+        assertThat(real).isEqualTo(esperado);
     }
 
     /** Os exemplos de lembretes são listas completas: a resposta inteira tem que ser igual. */
