@@ -6,8 +6,7 @@ import { Carregando, Erro, Vazio } from '../componentes/Estado';
 import { IconeAlvo, IconeAvisoCheio, IconeFiltro, IconeMapa } from '../componentes/Icones';
 import { Cabecalho } from '../componentes/Layout';
 import { MapaUnidades } from '../componentes/MapaUnidades';
-
-export { DISPONIBILIDADE } from '../componentes/CartaoUnidade';
+import { Ressalvas } from '../componentes/Ressalvas';
 
 /** Mapa (protótipo "Mapa"): local da pessoa, postos próximos, filtro por vacina e lista. */
 export function Mapa() {
@@ -95,6 +94,7 @@ export function Mapa() {
               </label>
             )}
             <p className="aviso aviso-info"><IconeAvisoCheio /><span>{unidades.data.avisoPortaAberta}</span></p>
+            <Ressalvas textos={lista.map((u) => u.observacaoDisponibilidade)} />
             {ordenada.length === 0 ? (
               <Vazio>Nenhuma unidade encontrada.</Vazio>
             ) : (

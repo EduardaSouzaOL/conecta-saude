@@ -47,8 +47,8 @@ export function Historico() {
                 );
                 return (
                   <li key={r.id}>
-                    {r.idDose != null ? (
-                      <Link to={`/vacinas/${pessoa.id}/dose/${r.idDose}`} className="cartao cartao-link registro">
+                    {r.idDose != null && r.vacina ? (
+                      <Link to={`/vacinas/${pessoa.id}/${r.vacina.id}?dose=${r.idDose}`} className="cartao cartao-link registro">
                         <div>{conteudo}</div>
                       </Link>
                     ) : (

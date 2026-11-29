@@ -1,10 +1,11 @@
 import { useState } from 'react';
 import { Link } from 'react-router';
 import { useCampanhas, useSituacao, useUnidades } from '../api/consultas';
-import type { Campanha, SituacaoDose } from '../api/tipos';
+import type { Campanha, StatusAba } from '../api/tipos';
 import { AbasSituacao } from '../componentes/AbasSituacao';
 import { Avisos } from '../componentes/Avisos';
 import { CartaoUnidade } from '../componentes/CartaoUnidade';
+import { CarteiraPdf } from '../componentes/CarteiraPdf';
 import { CartaoVacina } from '../componentes/CartaoVacina';
 import { Carregando, Erro, Vazio } from '../componentes/Estado';
 import { IconeCampanha, IconePessoa } from '../componentes/Icones';
@@ -13,21 +14,20 @@ import { MapaUnidades } from '../componentes/MapaUnidades';
 import { SeletorPessoa } from '../componentes/SeletorPessoa';
 import { usePessoaAtiva } from '../sessao/usePessoaAtiva';
 import { dataBr, dataHoraBr, idade } from '../util/datas';
-import { dosesDaVacina, porVacina } from '../util/doses';
-import { ORDEM_ABAS, SITUACOES } from '../util/situacao';
+import { ABAS, ORDEM_ABAS, primeiraAbaComVacina, vacinasDaAba } from '../util/situacao';
 
 /** Início (protótipo "Home"): carteira, painel-resumo, Minha Vacinação em abas e postos próximos. */
 export function Inicio() {
   const { eu, pessoa } = usePessoaAtiva();
   const situacao = useSituacao(pessoa?.id);
-  const [abaEscolhida, setAba] = useState<SituacaoDose | null>(null);
+  const [abaEscolhida, setAba] = useState<StatusAba | null>(null);
 
   if (eu.isPending) return <><Cabecalho titulo="Carteira de Vacinação Digital" voltar={false} sino={false} /><Carregando /></>;
   if (eu.isError) return <><Cabecalho titulo="Carteira de Vacinação Digital" voltar={false} sino={false} /><Erro erro={eu.error} tentarDeNovo={() => eu.refetch()} /></>;
 
-  const doses = situacao.data?.doses ?? [];
-  const aba = abaEscolhida ?? ORDEM_ABAS.find((s) => doses.some((d) => d.situacao === s)) ?? 'ATRASADA';
-  const grupos = porVacina(doses.filter((d) => d.situacao === aba));
+  const vacinas = situacao.data?.vacinas ?? [];
+  const aba = abaEscolhida ?? primeiraAbaComVacina(vacinas);
+  const { noPrazo } = vacinasDaAba(vacinas, aba);
 
   return (
     <>
@@ -53,20 +53,20 @@ export function Inicio() {
                 <div><dt>Nascimento</dt><dd>{dataBr(pessoa.dataNascimento)}</dd></div>
                 <div><dt>Idade</dt><dd>{idade(pessoa.dataNascimento, situacao.data.dataReferencia)}</dd></div>
               </dl>
+              <CarteiraPdf idPessoa={pessoa.id} />
             </div>
           </section>
 
           <section className="secao">
-            <ul className="resumo" aria-label="Resumo das doses">
+            <ul className="resumo" aria-label="Resumo das vacinas">
               {ORDEM_ABAS.map((s) => {
-                const r = situacao.data.resumo;
-                const n = { ATRASADA: r.atrasadas, PODE_TOMAR: r.podeTomar, EM_DIA: r.emDia, AINDA_NAO_DISPONIVEL: r.aindaNaoDisponiveis }[s];
-                const rotulo = { ATRASADA: 'Atrasadas', PODE_TOMAR: 'Disponíveis', EM_DIA: 'Em dia', AINDA_NAO_DISPONIVEL: 'Próximas' }[s];
+                const r = situacao.data.resumoVacinas;
+                const n = { ATRASADA: r.atrasadas, PODE_TOMAR: r.podeTomar, EM_DIA: r.emDia, PROXIMAS: r.proximas }[s];
                 return (
                   <li key={s}>
-                    <Link to={`/vacinas?aba=${SITUACOES[s].abaSlug}`} className="resumo-item" aria-label={`${n} ${rotulo}`}>
-                      <strong className={`numero-${SITUACOES[s].cor}`}>{n}</strong>
-                      <span>{rotulo}</span>
+                    <Link to={`/vacinas?aba=${ABAS[s].slug}`} className="resumo-item" aria-label={`${n} ${ABAS[s].resumo}`}>
+                      <strong className={`numero-${ABAS[s].cor}`}>{n}</strong>
+                      <span>{ABAS[s].resumo}</span>
                     </Link>
                   </li>
                 );
@@ -89,24 +89,28 @@ export function Inicio() {
           </section>
           <AbasSituacao aba={aba} aoTrocar={setAba} idPainel="painel-inicio" />
           <div id="painel-inicio" role="tabpanel" aria-labelledby={`aba-painel-inicio-${aba}`}>
-            {grupos.length === 0 ? (
-              <div className="secao"><Vazio>Nenhuma vacina nesta aba.</Vazio></div>
+            {noPrazo.length === 0 ? (
+              <div className="secao"><Vazio>{ABAS[aba].vazio}</Vazio></div>
             ) : (
               <ul className="carrossel">
-                {grupos.slice(0, 4).map((g) => (
-                  <li key={g[0]!.vacina.id}>
-                    <CartaoVacina idPessoa={pessoa.id} dosesDaAba={g} todasDaVacina={dosesDaVacina(doses, g[0]!.vacina.id)} />
+                {noPrazo.slice(0, 4).map((v) => (
+                  <li key={v.vacina.id}>
+                    <CartaoVacina idPessoa={pessoa.id} vacina={v} />
                   </li>
                 ))}
               </ul>
             )}
             <p className="ver-mais">
-              <Link to={`/vacinas?aba=${SITUACOES[aba].abaSlug}`} className="link">ver mais</Link>
+              <Link to={`/vacinas?aba=${ABAS[aba].slug}`} className="link">ver mais</Link>
             </p>
           </div>
 
           <PostosProximos />
           <Campanhas idPessoa={pessoa.id} />
+
+          <section className="secao">
+            <Link to="/ouvidoria" className="botao botao-contorno">Ouvidoria</Link>
+          </section>
 
           <section className="secao">
             <Avisos avisos={situacao.data.avisos} compacto />

@@ -5,7 +5,7 @@ import { modoDemo } from './api/cliente';
 import { Layout } from './componentes/Layout';
 import { useSessao } from './sessao/Sessao';
 import { AtualizarCaderneta } from './telas/AtualizarCaderneta';
-import { DetalheDose } from './telas/DetalheDose';
+import { DetalheVacina } from './telas/DetalheVacina';
 import { DetalheUnidade } from './telas/DetalheUnidade';
 import { Historico } from './telas/Historico';
 import { HomeConecta } from './telas/HomeConecta';
@@ -13,6 +13,7 @@ import { Inicio } from './telas/Inicio';
 import { Lembretes } from './telas/Lembretes';
 import { Mapa } from './telas/Mapa';
 import { MinhaVacinacao } from './telas/MinhaVacinacao';
+import { Ouvidoria } from './telas/Ouvidoria';
 
 // Só a demonstração usa a lista de pessoas fictícias: fica fora do pacote principal.
 const Entrar = lazy(() => import('./telas/Entrar').then((m) => ({ default: m.Entrar })));
@@ -35,12 +36,13 @@ export const rotas = [
         children: [
           { path: '/', element: <Inicio /> },
           { path: '/vacinas', element: <MinhaVacinacao /> },
-          { path: '/vacinas/:idPessoa/dose/:idDose', element: <DetalheDose /> },
+          { path: '/vacinas/:idPessoa/:idVacina', element: <DetalheVacina /> },
           { path: '/historico', element: <Historico /> },
           { path: '/mapa', element: <Mapa /> },
           { path: '/unidades/:idUnidade', element: <DetalheUnidade /> },
           { path: '/lembretes', element: <Lembretes /> },
           { path: '/atualizar-caderneta', element: <AtualizarCaderneta /> },
+          { path: '/ouvidoria', element: <Ouvidoria /> },
           { path: '*', element: <Navigate to="/" replace /> },
         ],
       },

@@ -4,8 +4,8 @@ import type { Lembrete } from '../api/tipos';
 import { CartaoVacina } from '../componentes/CartaoVacina';
 import { Carregando, Erro } from '../componentes/Estado';
 import { IconeCheck, IconeDocumento, IconeInfo, IconeMapa, IconePessoa, IconeVacina } from '../componentes/Icones';
+import { Topo } from '../componentes/Topo';
 import { useSessao } from '../sessao/Sessao';
-import { dosesDaVacina } from '../util/doses';
 import { primeiroNome } from '../util/texto';
 
 /**
@@ -19,11 +19,7 @@ export function HomeConecta() {
 
   return (
     <div className="app">
-      <div className="topo-app">
-        <div className="topo-marca">
-          <strong>ConectaSaúde</strong>
-          <span>Recife</span>
-        </div>
+      <Topo>
         <button
           type="button"
           className="topo-demo"
@@ -35,7 +31,7 @@ export function HomeConecta() {
           <span>Sair</span>
           <IconePessoa />
         </button>
-      </div>
+      </Topo>
       <main className="conteudo">
         {eu.isPending && <Carregando />}
         {eu.isError && <Erro erro={eu.error} tentarDeNovo={() => eu.refetch()} />}
@@ -76,7 +72,10 @@ export function HomeConecta() {
   );
 }
 
-/** A dose mais urgente da família: o primeiro lembrete de dose (atrasada antes de disponível). */
+/**
+ * A vacina em destaque da família: a pessoa do primeiro lembrete de dose (a API põe atrasada antes
+ * de disponível) e, dela, a `vacinaDestaqueHome`; sem atrasada, a vacina do lembrete.
+ */
 function Acompanhe() {
   const eu = useEu();
   const lembretes = useLembretes();
@@ -97,14 +96,15 @@ function Acompanhe() {
       </Link>
     );
   }
-  const dose = situacao.data?.doses.find((d) => d.idDose === lembrete.idDose);
-  if (!situacao.data || !dose) return <Carregando />;
+  if (situacao.isError) return <Erro erro={situacao.error} tentarDeNovo={() => situacao.refetch()} />;
+  const vacina = situacao.data?.vacinaDestaqueHome ?? situacao.data?.vacinas.find((v) => v.vacina.id === lembrete.vacina?.id);
+  if (!vacina) return <Carregando />;
   const deOutraPessoa = lembrete.pessoa.id !== eu.data?.pessoa.id;
   const outros = lembretes.data!.lembretes.filter((l) => l.tipo === 'DOSE').length - 1;
   return (
     <div className="pilha" onClickCapture={() => escolherPessoa(lembrete.pessoa.id)}>
       {deOutraPessoa && <p className="eyebrow">Carteira de {primeiroNome(lembrete.pessoa.nome)}</p>}
-      <CartaoVacina idPessoa={lembrete.pessoa.id} dosesDaAba={[dose]} todasDaVacina={dosesDaVacina(situacao.data.doses, dose.vacina.id)} />
+      <CartaoVacina idPessoa={lembrete.pessoa.id} vacina={vacina} />
       {outros > 0 && (
         <Link to="/lembretes" className="link ver-mais">
           Mais {outros} {outros === 1 ? 'lembrete' : 'lembretes'} de vacina

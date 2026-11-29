@@ -15,6 +15,7 @@ export function AtualizarCaderneta() {
           <li>As doses podem levar até 14 dias para aparecer aqui.</li>
         </ol>
         <Link to="/mapa" className="botao botao-primario">Encontrar uma unidade perto de mim</Link>
+        <p>A unidade não quis atualizar? <Link to="/ouvidoria" className="link">Fale com a ouvidoria</Link></p>
       </section>
     </>
   );

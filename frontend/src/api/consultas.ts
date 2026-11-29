@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery } from '@tanstack/react-query';
 import { api, exigir } from './cliente';
 
 export function useEu() {
@@ -25,11 +25,29 @@ export function useRegistros(idPessoa: number | undefined) {
   });
 }
 
-export function useDetalheDose(idPessoa: number, idDose: number) {
+export function useDetalheVacina(idPessoa: number, idVacina: number) {
   return useQuery({
-    queryKey: ['dose', idPessoa, idDose],
+    queryKey: ['vacina', idPessoa, idVacina],
     queryFn: () =>
-      exigir(api.GET('/v1/pessoas/{idPessoa}/doses/{idDose}', { params: { path: { idPessoa, idDose } } })),
+      exigir(api.GET('/v1/pessoas/{idPessoa}/vacinas/{idVacina}', { params: { path: { idPessoa, idVacina } } })),
+  });
+}
+
+/** Pessoas fictícias da tela "Entrar como" (só existe nos perfis de demonstração). */
+export function usePessoasDemo() {
+  return useQuery({ queryKey: ['demo'], staleTime: Infinity, queryFn: () => exigir(api.GET('/v1/demo/pessoas')) });
+}
+
+/** Só com login gov.br (D22): não pede quando a pessoa não tem o recurso. */
+export function useOuvidoria(liberada: boolean) {
+  return useQuery({ queryKey: ['ouvidoria'], enabled: liberada, queryFn: () => exigir(api.GET('/v1/ouvidoria')) });
+}
+
+/** Carteira em PDF (só com login gov.br): gerada na hora, não fica guardada (RNF04). */
+export function useCarteiraPdf() {
+  return useMutation({
+    mutationFn: (idPessoa: number) =>
+      exigir(api.GET('/v1/pessoas/{idPessoa}/carteira.pdf', { params: { path: { idPessoa } }, parseAs: 'blob' })),
   });
 }
 

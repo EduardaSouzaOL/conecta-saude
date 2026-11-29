@@ -30,9 +30,9 @@ Também dá para gerar um único arquivo HTML com tudo dentro (app + dados da de
 O token do Conecta (SSO) ainda não está definido (D15). O app usa o token falso do perfil dev:
 `dev-pessoa-<id>`.
 
-- **Demonstração:** abre na tela "Entrar como" (protótipo "Entrar Como"), com 8 pessoas fictícias:
-  responsáveis com crianças (115, 110, 4), adolescentes (26, 39), adultos (409, 386) e pessoa idosa
-  (402). Depois do login aparece a simulação da home do Conecta (protótipo "Home - Seu Antônio"),
+- **Demonstração:** abre na tela "Entrar como" (protótipo "Entrar Como"), com as pessoas fictícias
+  que a API lista em `GET /v1/demo/pessoas` e a escolha da forma de entrada (gov.br ou e-mail; a
+  carteira em PDF e a ouvidoria só abrem com gov.br, D22). Depois do login aparece a simulação da home do Conecta (protótipo "Home - Seu Antônio"),
   com o bloco "Acompanhe suas vacinações" personalizado pela carteira, e dali se entra no módulo.
   "Sair" volta para a entrada. Nenhum CPF é pedido ou mostrado.
 - **Dev com API real:** pessoa 115 por padrão; outra com `?token=dev-pessoa-<id>` ou `VITE_TOKEN`.
@@ -63,25 +63,29 @@ npm run e2e             # Playwright em tela de Pixel 7 e iPhone 13 + axe (WCAG 
 | `#/entrar` | Entrada da demonstração: escolher a pessoa |
 | `#/conecta` | Simulação da home do Conecta com "Acompanhe suas vacinações" |
 | `#/` | Início: carteira, painel-resumo, Minha Vacinação em abas, postos próximos, campanhas |
-| `#/vacinas?aba=atrasadas` | Minha vacinação, com as abas Atrasadas, Já pode tomar, Em dia e Próximas |
-| `#/vacinas/:idPessoa/dose/:idDose` | Detalhe da dose: linha do tempo da vacina e registro |
+| `#/vacinas?aba=atrasadas` | Minha vacinação, com as abas Atrasada, Já posso tomar, Em dia e Próximas |
+| `#/vacinas/:idPessoa/:idVacina?dose=:idDose` | Detalhe da vacina: linha do tempo, registros e onde tomar |
 | `#/historico` | Histórico de vacinas (RF04) |
 | `#/mapa?vacina=:id` | Onde vacinar: mapa, filtro por vacina, "perto de mim" |
 | `#/unidades/:id` | Unidade: endereço, telefone, vacinas disponíveis, caminho |
 | `#/lembretes` | Lembretes no app (D20) |
 | `#/atualizar-caderneta` | Como atualizar a caderneta (RF08) |
+| `#/ouvidoria` | Canais da ouvidoria (RF23, só gov.br) |
 
 ## Regras que o front segue
 
 - Mostra todos os `avisos` da API, na ordem e sem mudar o texto, nos cartões do protótipo: amarelo para
   `REGRA_EM_ALINHAMENTO` e `DOSE_FORA_DA_IDADE`, azul para os demais. `REGRA_EM_ALINHAMENTO` aparece em
-  Minha vacinação e no detalhe da dose.
-- `orientacoes` aparecem junto da dose; `dosesForaDaIdade` só como "converse na unidade", sem selo.
+  Minha vacinação e no detalhe da vacina.
+- Abas, resumo e "Etapa X de Y" vêm por vacina da API (`vacinas`, `resumoVacinas`). Prazo encerrado
+  aparece à parte, só como "converse na unidade".
+- `orientacoes` aparecem junto da dose. A ressalva da disponibilidade (`observacao`,
+  `observacaoDisponibilidade`) aparece junto dela.
 - Nada de dado de saúde no aparelho: sem localStorage; pessoa escolhida e lembretes vistos ficam só
   em memória (RNF04).
 
 ## Fora do escopo do MVP
 
 - **Onde vacinar filtrado por vacina (SCR-07 do documento de design):** fora do escopo. Os botões
-  "Veja onde tomar essa vacina" e "Onde vacinar" abrem o mapa geral, estático, com todas as unidades
+  "Veja onde tomar essa vacina" (desabilitado em Próximas) e "Onde vacinar" abrem o mapa geral, estático, com todas as unidades
   (vacina é porta aberta, RF12). Não há estoque em tempo real para filtrar postos por vacina.

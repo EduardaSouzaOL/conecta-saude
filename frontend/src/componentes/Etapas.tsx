@@ -1,23 +1,22 @@
-import type { DosePrevista } from '../api/tipos';
-import { SITUACOES } from '../util/situacao';
+import type { VacinaSituacao } from '../api/tipos';
+import { ESTADOS, rotuloDose } from '../util/situacao';
 import { capitalizar } from '../util/texto';
 
-/** "Etapa X de N" e uma barra por dose, com o nome embaixo (protótipo). */
-export function Etapas({ doses, atual }: { doses: DosePrevista[]; atual?: DosePrevista }) {
-  const tomadas = doses.filter((d) => d.situacao === 'EM_DIA').length;
-  const etapa = atual && atual.situacao !== 'EM_DIA' ? doses.indexOf(atual) + 1 : tomadas;
+/** "Etapa X de N" (contado pela API) e uma barra por dose, com o nome embaixo (protótipo). */
+export function Etapas({ vacina }: { vacina: VacinaSituacao }) {
+  const { etapaAtual, totalEtapas, trilhaDoses } = vacina;
   return (
     <div className="etapas">
       <p className="etapas-titulo">
-        Etapa {Math.max(etapa, 1)} de {doses.length}
+        Etapa {etapaAtual} de {totalEtapas}
       </p>
-      <ol className="etapas-lista" aria-label={`${tomadas} de ${doses.length} doses tomadas`}>
-        {doses.map((d) => (
-          <li key={d.idDose} className={`etapa etapa-${SITUACOES[d.situacao].cor}`}>
+      <ol className="etapas-lista" aria-label={`${etapaAtual} de ${totalEtapas} doses tomadas`}>
+        {trilhaDoses.map((d) => (
+          <li key={d.idDose} className={`etapa etapa-${ESTADOS[d.estado].cor}`}>
             <span className="etapa-barra" aria-hidden="true" />
             <span className="etapa-nome">
               {capitalizar(d.nomeDose.replace('dose única', 'única').replace('reforço', 'ref.'))}
-              <span className="sr-only">: {SITUACOES[d.situacao].rotulo}</span>
+              <span className="sr-only">: {rotuloDose(d)}</span>
             </span>
           </li>
         ))}

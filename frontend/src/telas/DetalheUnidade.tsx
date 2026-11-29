@@ -4,7 +4,8 @@ import { Carregando, Erro } from '../componentes/Estado';
 import { IconeAvisoCheio, IconeInfo, IconeMapa, IconeRelogio, IconeRota, IconeTelefone } from '../componentes/Icones';
 import { Cabecalho } from '../componentes/Layout';
 import { dataBr } from '../util/datas';
-import { DISPONIBILIDADE } from '../componentes/CartaoUnidade';
+import { DISPONIBILIDADE, linkRota } from '../componentes/CartaoUnidade';
+import { Ressalvas } from '../componentes/Ressalvas';
 
 export function DetalheUnidade() {
   const id = Number(useParams().idUnidade);
@@ -16,10 +17,6 @@ export function DetalheUnidade() {
   if (unidade.isError) return <><Cabecalho titulo="Unidade de saúde" voltar /><Erro erro={unidade.error} tentarDeNovo={() => unidade.refetch()} /></>;
 
   const u = unidade.data;
-  const rota =
-    u.latitude != null && u.longitude != null
-      ? `https://www.google.com/maps/dir/?api=1&destination=${u.latitude},${u.longitude}`
-      : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(u.endereco)}`;
   const vacinas = [...u.vacinas].sort((a, b) =>
     a.vacina.id === vacinaFiltrada ? -1 : b.vacina.id === vacinaFiltrada ? 1 : a.vacina.nome.localeCompare(b.vacina.nome),
   );
@@ -38,7 +35,7 @@ export function DetalheUnidade() {
             )}
             <li><IconeInfo /><span>{u.possuiSalaVacina ? 'Tem sala de vacina' : 'Não tem sala de vacina'}</span></li>
           </ul>
-          <a className="botao botao-primario" href={rota} target="_blank" rel="noreferrer">
+          <a className="botao botao-primario" href={linkRota(u)} target="_blank" rel="noreferrer">
             <IconeRota /> Ver o caminho até a unidade
           </a>
         </div>
@@ -46,6 +43,7 @@ export function DetalheUnidade() {
       </section>
       <section className="secao" aria-labelledby="titulo-vacinas-unidade">
         <h2 id="titulo-vacinas-unidade" className="titulo-secao">Vacinas nesta unidade</h2>
+        <Ressalvas textos={vacinas.map((v) => v.observacao)} />
         <ul className="lista-vacinas-unidade">
           {vacinas.map((v) => (
             <li key={v.vacina.id} className={v.vacina.id === vacinaFiltrada ? 'destacada' : undefined}>

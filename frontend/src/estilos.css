@@ -26,7 +26,10 @@
   --raio: 18px;
   --sombra: 0 2px 4px rgb(16 24 40 / 4%), 0 6px 18px rgb(16 24 40 / 8%);
   --alvo: 48px;
-  font-family: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+  /* Figma: DM Sans nos títulos, abas e cartões; Inter nos botões e no resto */
+  --fonte: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+  --fonte-titulo: 'DM Sans', var(--fonte);
+  font-family: var(--fonte);
   font-size: 16px;
   line-height: 1.45;
   color: var(--texto);
@@ -38,6 +41,8 @@ html, body { margin: 0; height: 100%; }
 body { background: #dfe5ee; -webkit-tap-highlight-color: transparent; }
 #root { height: 100%; }
 h1, h2, h3, p { margin: 0; }
+h1, h2, h3, .aba-topo, .cartao-vacina, .aviso, .orientacoes li { font-family: var(--fonte-titulo); }
+.botao-primario, .etapas-titulo { font-family: var(--fonte); }
 button, select, input { font: inherit; color: inherit; }
 a { color: inherit; text-decoration: none; }
 :focus-visible { outline: 3px solid #f79009; outline-offset: 2px; }
@@ -57,9 +62,7 @@ svg { flex-shrink: 0; }
   background: var(--gradiente); color: #fff; display: flex; align-items: center; justify-content: space-between;
   padding: calc(10px + env(safe-area-inset-top, 0px)) 16px 12px; border-radius: 0 0 22px 22px; min-height: 64px;
 }
-.topo-marca { display: flex; flex-direction: column; line-height: 1.05; }
-.topo-marca strong { font-size: 22px; letter-spacing: -0.5px; }
-.topo-marca span { font-size: 13px; font-weight: 600; margin-left: auto; }
+.topo-marca { display: flex; align-items: center; gap: 8px; }
 .topo-demo { display: inline-flex; align-items: center; gap: 6px; min-height: var(--alvo); padding: 0 6px 0 14px; font-size: 13px; font-weight: 600; background: #1a4fae; color: #fff; border: 0; border-radius: 26px; cursor: pointer; }
 .topo-demo svg { width: 32px; height: 32px; border: 2px solid #fff; border-radius: 50%; padding: 4px; }
 
@@ -118,6 +121,8 @@ svg { flex-shrink: 0; }
 .chip-avatar { width: 34px; height: 34px; border-radius: 50%; background: var(--cinza-fundo); color: var(--texto-suave); display: inline-flex; align-items: center; justify-content: center; font-weight: 700; }
 .chip-ativo { border-color: var(--azul); background: var(--azul-claro); color: var(--azul-escuro); }
 .chip-ativo .chip-avatar { background: var(--azul); color: #fff; }
+.chip-opcao { padding-left: 14px; position: relative; }
+.chip:has(input:focus-visible) { outline: 3px solid #f79009; outline-offset: 2px; }
 
 /* Carteira (cartão azul do titular) */
 .carteira { background: linear-gradient(160deg, #1f63d6, #1b4fb4); color: #fff; border-radius: var(--raio); padding: 18px; box-shadow: var(--sombra); display: flex; flex-direction: column; gap: 14px; }
@@ -128,6 +133,10 @@ svg { flex-shrink: 0; }
 .carteira-dados { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0; background: #fff; color: var(--texto); border-radius: 12px; padding: 12px 14px; }
 .carteira-dados dt { font-size: 12px; color: var(--texto-fraco); }
 .carteira-dados dd { margin: 0; font-weight: 700; }
+/* o laranja do foco não contrasta com o azul do cartão */
+.carteira :focus-visible { outline-color: var(--branco); }
+.carteira .detalhe { color: var(--branco); text-align: center; }
+.carteira .erro-campo { background: var(--branco); border-radius: 12px; padding: 8px 12px; text-align: center; }
 
 /* Painel-resumo em pílula, com divisórias */
 .resumo { list-style: none; margin: 0; padding: 10px 6px; display: grid; grid-template-columns: repeat(4, 1fr); background: var(--branco); border-radius: 26px; box-shadow: var(--sombra); }
@@ -146,8 +155,9 @@ svg { flex-shrink: 0; }
 
 /* Cartão da vacina */
 .lista-cartoes { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 16px; }
-.carrossel { list-style: none; margin: 0; padding: 14px 16px 10px; display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
-.carrossel > li { flex: 0 0 86%; scroll-snap-align: start; display: flex; }
+/* Um cartão centralizado por vez; a borda do próximo aparece para indicar que há mais */
+.carrossel { list-style: none; margin: 0; padding: 14px 16px 10px; display: flex; gap: 8px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+.carrossel > li { flex: 0 0 100%; scroll-snap-align: center; display: flex; }
 .carrossel .cartao-vacina { flex: 1; }
 .cartao-vacina { background: var(--branco); border-radius: var(--raio); box-shadow: var(--sombra); padding: 16px; display: flex; flex-direction: column; gap: 12px; }
 .cartao-vacina-topo { display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 32px; }
@@ -167,7 +177,7 @@ svg { flex-shrink: 0; }
 .etapa-nome { font-size: 12px; color: var(--texto-fraco); text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
 
 .orientacoes { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 6px; }
-.orientacoes li { display: flex; gap: 8px; align-items: flex-start; background: #faf5e3; color: #1c2a3e; padding: 10px 12px; border-radius: 16px; font-family: 'DM Sans', Inter, system-ui, sans-serif; font-size: 14px; }
+.orientacoes li { display: flex; gap: 8px; align-items: flex-start; background: #faf5e3; color: #1c2a3e; padding: 10px 12px; border-radius: 16px; font-size: 14px; }
 .orientacoes svg { width: 18px; height: 18px; margin-top: 1px; }
 
 /* Botões */
@@ -178,14 +188,15 @@ svg { flex-shrink: 0; }
 .botao-contorno { background: var(--branco); color: var(--texto-suave); border: 1px solid var(--cinza-barra); width: 100%; min-height: 44px; font-weight: 500; font-size: 15px; }
 .botao-secundario { background: var(--branco); color: var(--azul); border: 1.5px solid var(--azul); }
 .botao-largo { width: 100%; }
-.botao:disabled { opacity: .6; cursor: progress; }
+.botao:disabled { opacity: .6; cursor: default; }
+.botao[aria-busy='true'] { cursor: progress; }
 .botao-redondo { width: var(--alvo); height: var(--alvo); border-radius: 50%; border: 1px solid var(--cinza-barra); display: inline-flex; align-items: center; justify-content: center; color: var(--texto-suave); flex-shrink: 0; background: var(--branco); }
 .acoes { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
 .acoes .botao { min-height: 44px; font-size: 15px; }
 
 /* Avisos */
 .avisos { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 8px; }
-.aviso { display: flex; gap: 10px; align-items: flex-start; padding: 12px; border-radius: 16px; font-family: 'DM Sans', Inter, system-ui, sans-serif; font-size: 14px; line-height: 1.4; color: #1c2a3e; }
+.aviso { display: flex; gap: 10px; align-items: flex-start; padding: 12px; border-radius: 16px; font-size: 14px; line-height: 1.4; color: #1c2a3e; }
 .aviso svg { width: 20px; height: 20px; margin-top: 1px; flex: none; }
 .aviso p { margin: 0; }
 .link-inline { color: #1351b4; font-weight: 700; text-decoration: underline; display: inline-block; min-height: 24px; }
@@ -208,7 +219,6 @@ svg { flex-shrink: 0; }
 .prazo { display: flex; flex-direction: column; gap: 10px; }
 .prazo h2 { font-size: 15px; font-weight: 700; }
 .prazo p { font-size: 14px; color: var(--texto-suave); }
-.lista-simples { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 4px; font-size: 14px; }
 
 /* Cartões genéricos */
 .cartao { background: var(--branco); border-radius: var(--raio); padding: 16px; box-shadow: var(--sombra); display: block; }

@@ -51,8 +51,8 @@ export function Lembretes() {
                       <h2 className="lembrete-titulo">{l.titulo}</h2>
                       <p>{l.mensagem}</p>
                       <div className="acoes">
-                        {l.idDose != null && (
-                          <Link className="botao botao-secundario" to={`/vacinas/${l.pessoa.id}/dose/${l.idDose}`}>Ver a dose</Link>
+                        {l.idDose != null && l.vacina && (
+                          <Link className="botao botao-secundario" to={`/vacinas/${l.pessoa.id}/${l.vacina.id}?dose=${l.idDose}`}>Ver a dose</Link>
                         )}
                         {l.motivo !== 'DOSE_DISPONIVEL_EM_BREVE' && (
                           <Link className="botao botao-secundario" to="/mapa">Onde vacinar</Link>

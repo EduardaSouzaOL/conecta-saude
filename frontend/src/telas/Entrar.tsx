@@ -1,33 +1,27 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
-import { loginsDemo, type LoginDemo } from '../demo/buscaDemo';
+import { usePessoasDemo } from '../api/consultas';
+import { Carregando, Erro } from '../componentes/Estado';
 import { useSessao } from '../sessao/Sessao';
-import { idade } from '../util/datas';
 import { primeiroNome } from '../util/texto';
 
-const HOJE = '2026-11-24'; // data de referência da base sintética
-
-function perfil(l: LoginDemo): string {
-  const anos = idade(l.dataNascimento, HOJE);
-  if (l.dependentes.length === 0) return anos;
-  const filhos = l.dependentes.map((d) => `${primeiroNome(d.nome)} (${idade(d.dataNascimento, HOJE)})`);
-  const lista = filhos.length > 1 ? `${filhos.slice(0, -1).join(', ')} e ${filhos.at(-1)}` : filhos[0];
-  return `${anos} · responsável por ${lista}`;
-}
+const FORMAS = [
+  { valor: 'tokenGovBr', rotulo: 'Conta gov.br' },
+  { valor: 'tokenEmail', rotulo: 'E-mail' },
+] as const;
 
 /**
  * Entrada da demonstração (protótipo "Entrar Como"): no lugar do login do Conecta (CPF ou gov.br),
- * escolhe uma das pessoas fictícias da base sintética. Nenhum CPF é pedido ou mostrado.
+ * escolhe uma das pessoas fictícias que a API lista, e a forma de entrada (D22).
  */
 export function Entrar() {
   const { entrar } = useSessao();
   const navegar = useNavigate();
-  const [escolhido, setEscolhido] = useState<number>(loginsDemo[0]!.id);
-
-  function fazerLogin() {
-    entrar(`dev-pessoa-${escolhido}`);
-    navegar('/conecta', { replace: true });
-  }
+  const demo = usePessoasDemo();
+  const [escolhida, setEscolhida] = useState<number | null>(null);
+  const [forma, setForma] = useState<(typeof FORMAS)[number]['valor']>('tokenGovBr');
+  const pessoas = demo.data?.pessoas ?? [];
+  const pessoa = pessoas.find((p) => p.id === escolhida) ?? pessoas[0];
 
   return (
     <div className="app">
@@ -37,41 +31,49 @@ export function Entrar() {
           <span className="entrar-cidade">Recife</span>
         </div>
         <h1>Bem-vindo(a)</h1>
-        <form
-          className="entrar-form"
-          onSubmit={(e) => {
-            e.preventDefault();
-            fazerLogin();
-          }}
-        >
-          <fieldset>
-            <legend>Entrar como (demonstração)</legend>
-            <ul className="personas">
-              {loginsDemo.map((l) => (
-                <li key={l.id}>
-                  <label className={l.id === escolhido ? 'persona persona-ativa' : 'persona'}>
-                    <input
-                      type="radio"
-                      name="persona"
-                      value={l.id}
-                      checked={l.id === escolhido}
-                      onChange={() => setEscolhido(l.id)}
-                    />
-                    <span className="persona-avatar" aria-hidden="true">{primeiroNome(l.nome).charAt(0)}</span>
-                    <span className="persona-texto">
-                      <strong>{l.nome}</strong>
-                      <span>{perfil(l)}</span>
-                    </span>
+        {demo.isPending && <Carregando />}
+        {demo.isError && <Erro erro={demo.error} tentarDeNovo={() => demo.refetch()} />}
+        {pessoa && (
+          <form
+            className="entrar-form"
+            onSubmit={(e) => {
+              e.preventDefault();
+              entrar(pessoa[forma]);
+              navegar('/conecta', { replace: true });
+            }}
+          >
+            <fieldset>
+              <legend>Forma de entrada</legend>
+              <div className="seletor-pessoa">
+                {FORMAS.map((f) => (
+                  <label key={f.valor} className={f.valor === forma ? 'chip chip-opcao chip-ativo' : 'chip chip-opcao'}>
+                    <input type="radio" name="forma" className="sr-only" checked={f.valor === forma} onChange={() => setForma(f.valor)} />
+                    {f.rotulo}
                   </label>
-                </li>
-              ))}
-            </ul>
-          </fieldset>
-          <button type="submit" className="botao botao-primario">Fazer Login</button>
-          <p className="entrar-nota">
-            Pessoas fictícias, com dados sintéticos. No app de verdade, a entrada é pelo login do Conecta Recife.
-          </p>
-        </form>
+                ))}
+              </div>
+            </fieldset>
+            <fieldset>
+              <legend>Entrar como (demonstração)</legend>
+              <ul className="personas">
+                {pessoas.map((p) => (
+                  <li key={p.id}>
+                    <label className={p.id === pessoa.id ? 'persona persona-ativa' : 'persona'}>
+                      <input type="radio" name="persona" value={p.id} checked={p.id === pessoa.id} onChange={() => setEscolhida(p.id)} />
+                      <span className="persona-avatar" aria-hidden="true">{primeiroNome(p.nome).charAt(0)}</span>
+                      <span className="persona-texto">
+                        <strong>{p.nome}</strong>
+                        <span>{p.idade} · {p.resumo}</span>
+                      </span>
+                    </label>
+                  </li>
+                ))}
+              </ul>
+            </fieldset>
+            <button type="submit" className="botao botao-primario">Fazer Login</button>
+            <p className="entrar-nota">{demo.data?.aviso}</p>
+          </form>
+        )}
       </main>
     </div>
   );

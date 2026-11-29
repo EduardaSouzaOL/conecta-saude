@@ -4,44 +4,40 @@
 import { writeFileSync } from 'node:fs';
 
 const API = process.env.API ?? 'http://localhost:8080';
-// Pessoas que podem "entrar" na demonstração (cada uma vê a própria carteira e a dos dependentes):
-// responsáveis com crianças, adolescentes, adultos e pessoa idosa.
-const LOGINS = [115, 110, 4, 26, 39, 409, 386, 402];
 
-async function get(caminho, idLogado) {
-  const r = await fetch(API + caminho, { headers: { Authorization: `Bearer dev-pessoa-${idLogado}` } });
+async function pedir(caminho, token) {
+  const r = await fetch(API + caminho, { headers: token ? { Authorization: `Bearer ${token}` } : {} });
   if (!r.ok) throw new Error(`${caminho}: ${r.status}`);
-  return r.json();
+  return r;
 }
+const get = async (caminho, token) => (await pedir(caminho, token)).json();
 
 const respostas = {};
-const logins = [];
-for (const id of LOGINS) {
-  const eu = await get('/v1/eu', id);
+// Quem pode "entrar" na demonstração é a API que diz (minha-vacinacao.demo.pessoas).
+const demo = await get('/v1/demo/pessoas');
+respostas['/v1/demo/pessoas'] = demo;
+for (const { id, tokenGovBr, tokenEmail } of demo.pessoas) {
+  const eu = await get('/v1/eu', tokenGovBr);
   respostas[`eu:${id} /v1/eu`] = eu;
-  respostas[`eu:${id} /v1/eu/lembretes`] = await get('/v1/eu/lembretes', id);
-  logins.push({
-    id,
-    nome: eu.pessoa.nome,
-    dataNascimento: eu.pessoa.dataNascimento,
-    dependentes: eu.dependentes.map((d) => ({ nome: d.pessoa.nome, dataNascimento: d.pessoa.dataNascimento })),
-  });
+  respostas[`eu:${id}-email /v1/eu`] = await get('/v1/eu', tokenEmail);
+  respostas[`eu:${id} /v1/eu/lembretes`] = await get('/v1/eu/lembretes', tokenGovBr);
   for (const p of [eu.pessoa, ...eu.dependentes.map((d) => d.pessoa)]) {
     const base = `/v1/pessoas/${p.id}`;
-    const sv = await get(`${base}/situacao-vacinal`, id);
+    const campanhas = `/v1/campanhas?idPessoa=${p.id}&vigentes=true`;
+    const sv = await get(`${base}/situacao-vacinal`, tokenGovBr);
     respostas[`${base}/situacao-vacinal`] = sv;
-    respostas[`${base}/registros`] = await get(`${base}/registros`, id);
-    respostas[`${base}/lembretes`] = await get(`${base}/lembretes`, id);
-    respostas[`/v1/campanhas?idPessoa=${p.id}&vigentes=true`] = await get(`/v1/campanhas?idPessoa=${p.id}&vigentes=true`, id);
-    for (const d of sv.doses) {
-      respostas[`${base}/doses/${d.idDose}`] = await get(`${base}/doses/${d.idDose}`, id);
+    for (const caminho of [`${base}/registros`, campanhas]) respostas[caminho] = await get(caminho, tokenGovBr);
+    for (const v of sv.vacinas) {
+      respostas[`${base}/vacinas/${v.vacina.id}`] = await get(`${base}/vacinas/${v.vacina.id}`, tokenGovBr);
     }
+    const pdf = await (await pedir(`${base}/carteira.pdf`, tokenGovBr)).arrayBuffer();
+    respostas[`${base}/carteira.pdf`] = Buffer.from(pdf).toString('base64');
   }
 }
-const um = LOGINS[0];
+const um = demo.pessoas[0].tokenGovBr;
 const vacinas = await get('/v1/vacinas', um);
 respostas['/v1/vacinas'] = vacinas;
-respostas['/v1/campanhas?vigentes=true'] = await get('/v1/campanhas?vigentes=true', um);
+respostas['/v1/ouvidoria'] = await get('/v1/ouvidoria', um);
 const unidades = await get('/v1/unidades', um);
 respostas['/v1/unidades'] = unidades;
 for (const v of vacinas.vacinas) {
@@ -51,6 +47,5 @@ for (const u of unidades.unidades) {
   respostas[`/v1/unidades/${u.id}`] = await get(`/v1/unidades/${u.id}`, um);
 }
 
-const saida = { geradoEm: new Date().toISOString(), logins, respostas };
-writeFileSync(new URL('../src/demo/dados.json', import.meta.url), JSON.stringify(saida));
-console.log(`${Object.keys(respostas).length} respostas capturadas de ${logins.length} famílias.`);
+writeFileSync(new URL('../src/demo/dados.json', import.meta.url), JSON.stringify({ geradoEm: new Date().toISOString(), respostas }));
+console.log(`${Object.keys(respostas).length} respostas capturadas de ${demo.pessoas.length} famílias.`);

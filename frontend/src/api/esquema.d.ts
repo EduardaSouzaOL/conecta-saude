@@ -506,7 +506,8 @@ export interface components {
         SituacaoDose: "ATRASADA" | "PODE_TOMAR" | "EM_DIA" | "AINDA_NAO_DISPONIVEL";
         /** @description Registro que cumpre a dose */
         RegistroResumo: {
-            idRegistro: number;
+            /** @description Identificador do registro na fonte (o mesmo `id` de `RegistroVacinacao`). */
+            idRegistro: string;
             /** Format: date */
             dataAplicacao: string;
             /** @description Verdadeiro quando o registro veio da transcrição do cartão físico (`fonte_primaria = false`) */
@@ -610,9 +611,11 @@ export interface components {
          *       idade recomendada dela; a dose fica `AINDA_NAO_DISPONIVEL`.
          *     - `ATUALIZAR_CADERNETA`: passou da idade recomendada, mas o intervalo mínimo depois da dose
          *       anterior ainda não foi cumprido.
+         *     - `DOSE_ANTES_DO_PRAZO`: a dose tem registro (conta como tomada), mas a data é anterior à idade
+         *       mínima, ou o intervalo desde a dose anterior ficou mais de 10% abaixo do mínimo.
          * @enum {string}
          */
-        CodigoAviso: "REGRA_EM_ALINHAMENTO" | "PREVISAO_DE_ROTINA" | "CARTAO_DESATUALIZADO" | "ATRASO_REGISTRO" | "DOSE_FORA_DA_IDADE" | "DOSE_ANTERIOR_SEM_REGISTRO" | "ATUALIZAR_CADERNETA";
+        CodigoAviso: "REGRA_EM_ALINHAMENTO" | "PREVISAO_DE_ROTINA" | "CARTAO_DESATUALIZADO" | "ATRASO_REGISTRO" | "DOSE_FORA_DA_IDADE" | "DOSE_ANTERIOR_SEM_REGISTRO" | "ATUALIZAR_CADERNETA" | "DOSE_ANTES_DO_PRAZO";
         /**
          * @description Texto que o front mostra junto da situação vacinal, sem mudar a redação. O front
          *     mostra todos os avisos que vierem, na ordem recebida.
@@ -683,7 +686,8 @@ export interface components {
             periodicidadeTexto: string | null;
             /**
              * Format: date
-             * @description Menor `dataDisponivel` dentre as doses ainda não tomadas da vacina.
+             * @description Menor `dataDisponivel` dentre as doses ainda não tomadas da vacina. `null` quando há dose
+             *     `ATRASADA`: não há data a esperar, a vacina deve ser tomada o quanto antes.
              */
             proximaDataDisponivel: string | null;
             /** @description `true` em `ATRASADA` (`AINDA_POSSO_TOMAR`) e `PODE_TOMAR`; `false` em `EM_DIA`, `PROXIMAS` e `PRAZO_ENCERRADO`. */
@@ -757,7 +761,8 @@ export interface components {
          *     Não inclui dados do profissional que aplicou a dose nem motivo de indicação.
          */
         RegistroVacinacao: {
-            id: number;
+            /** @description Identificador do registro na fonte (o `identifier` do `Immunization`, por exemplo). Texto opaco. */
+            id: string;
             /** @description Dose do calendário que este registro cumpre. `null` quando o registro não se encaixa no calendário (ex. tetra viral, HPV em esquema especial) */
             idDose: number | null;
             /** @description Vacina do catálogo do app (de-para do código RNDS). `null` se o código não está no catálogo */
@@ -831,14 +836,15 @@ export interface components {
             avisos: components["schemas"]["Avisos"];
         };
         /**
-         * @description Disponibilidade da vacina na unidade, informada pela Prefeitura. `SEM_INFORMACAO` quando não há dado
+         * @description Disponibilidade da vacina na unidade, informada pela Prefeitura. `SEM_INFORMACAO` quando não há dado.
+         *     Na base sintética ela é sorteada, e a observação que a acompanha diz isso.
          * @enum {string}
          */
         Disponibilidade: "DISPONIVEL" | "INDISPONIVEL" | "TEMPORARIAMENTE_INDISPONIVEL" | "SEM_INFORMACAO";
         Unidade: {
             id: number;
             nome: string;
-            /** @description Tipo da unidade (USF, POLICLINICA, MATERNIDADE…) */
+            /** @description Tipo da unidade (USF, UPINHA, MATERNIDADE…) */
             tipo: string;
             endereco: string;
             distritoSanitario: string | null;
@@ -848,8 +854,8 @@ export interface components {
             telefone: string | null;
             /**
              * @description Horário da sala de vacina, em texto, como vem da fonte (ex.: "Segunda à sexta das 08:00 às 17:00",
-             *     "24 horas"). Fonte: base aberta "Rede de atenção à saúde no Recife" (dados.recife.pe.gov.br, campo
-             *     `horario`), ligada pelo CNES. Na base sintética, horário fixo por tipo de unidade. `null` = sem informação.
+             *     "Diariamente 24h"). Fonte: base aberta "Unidades de Vacinação" (dados.recife.pe.gov.br, campo
+             *     `horario`). `null` = sem informação.
              */
             horarioFuncionamento: string | null;
         };
@@ -858,6 +864,11 @@ export interface components {
             distanciaMetros: number | null;
             /** @description Disponibilidade da vacina filtrada. `null` sem o filtro `vacina` */
             disponibilidadeVacina: components["schemas"]["Disponibilidade"] | null;
+            /**
+             * @description Ressalva sobre a disponibilidade, para mostrar junto dela (na base sintética, que é simulada).
+             *     `null` sem o filtro `vacina`, sem informação ou sem ressalva
+             */
+            observacaoDisponibilidade: string | null;
         };
         ListaUnidades: {
             unidades: components["schemas"]["UnidadeNoMapa"][];
@@ -866,6 +877,8 @@ export interface components {
         VacinaNaUnidade: {
             vacina: components["schemas"]["VacinaResumo"];
             disponibilidade: components["schemas"]["Disponibilidade"];
+            /** @description Ressalva sobre a disponibilidade, para mostrar junto dela. `null` sem ressalva */
+            observacao: string | null;
             /** Format: date-time */
             dataAtualizacao: string | null;
         };

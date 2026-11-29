@@ -4,6 +4,7 @@ import { modoDemo } from '../api/cliente';
 import { useLembretes } from '../api/consultas';
 import { useSessao } from '../sessao/Sessao';
 import { IconeHistorico, IconeInicio, IconeMapa, IconePessoa, IconeSino, IconeVacina, IconeVoltar } from './Icones';
+import { Topo } from './Topo';
 
 const ABAS = [
   { para: '/', rotulo: 'Início', Icone: IconeInicio, fim: true },
@@ -22,18 +23,14 @@ export function Layout() {
 
   return (
     <div className="app">
-      <div className="topo-app">
-        <div className="topo-marca">
-          <strong>ConectaSaúde</strong>
-          <span>Recife</span>
-        </div>
+      <Topo>
         {modoDemo && (
           <Link to="/conecta" className="topo-demo" aria-label="Voltar para a página inicial do Conecta (demonstração)">
             <span>Conecta</span>
             <IconePessoa />
           </Link>
         )}
-      </div>
+      </Topo>
       <main ref={principal} className="conteudo" id="conteudo">
         <Outlet />
       </main>

@@ -41,7 +41,7 @@ test('fluxo completo navegando só por toques', async ({ page }) => {
   await semRolagemLateral(page);
   await acessivel(page);
 
-  // Detalhe da dose → mapa filtrado pela vacina → unidade
+  // Detalhe da vacina → mapa → unidade
   await page.locator('.cartao-vacina-topo').first().click();
   await expect(page.getByText('Protocolo')).toBeVisible();
   await acessivel(page);
@@ -54,7 +54,7 @@ test('fluxo completo navegando só por toques', async ({ page }) => {
   await expect(page.getByRole('link', { name: /Ver o caminho/ })).toHaveAttribute('href', /google\.com\/maps/);
   await acessivel(page);
 
-  // Voltar duas vezes leva de novo ao detalhe da dose
+  // Voltar duas vezes leva de novo ao detalhe da vacina
   await page.getByRole('button', { name: 'Voltar' }).click();
   await page.getByRole('button', { name: 'Voltar' }).click();
   await expect(page.getByText('Protocolo')).toBeVisible();
@@ -76,10 +76,46 @@ test('fluxo completo navegando só por toques', async ({ page }) => {
   await acessivel(page);
   await page.getByRole('link', { name: 'Ver a dose' }).first().click();
   await expect(page.getByText('Protocolo')).toBeVisible();
+
+  // Carteira em PDF e ouvidoria (login gov.br)
+  await page.getByRole('link', { name: 'Início' }).click();
+  const baixando = page.waitForEvent('download');
+  await page.getByRole('button', { name: /Baixar carteira em PDF/ }).click();
+  expect((await baixando).suggestedFilename()).toMatch(/^carteira-vacinacao-\d+\.pdf$/);
+  await page.getByRole('link', { name: 'Ouvidoria' }).click();
+  await expect(page.getByRole('link', { name: /Ligar 136/ })).toBeVisible();
+  await semRolagemLateral(page);
+  await acessivel(page);
+});
+
+test('o cartão da vacina fica centralizado no carrossel do Início', async ({ page }) => {
+  await page.goto('./#/entrar');
+  await page.getByRole('button', { name: 'Fazer Login' }).click();
+  await page.getByRole('link', { name: 'Vacinação' }).click();
+  const cartao = page.locator('.carrossel .cartao-vacina').first();
+  await expect(cartao).toBeVisible();
+  const [esquerda, direita] = await cartao.evaluate((c) => {
+    const cartao = c.getBoundingClientRect();
+    const tela = c.closest('.conteudo')!.getBoundingClientRect();
+    return [cartao.left - tela.left, tela.right - cartao.right];
+  });
+  expect(Math.abs(esquerda! - direita!)).toBeLessThanOrEqual(1);
+});
+
+test('o foco do teclado aparece em branco sobre o cartão azul da carteira', async ({ page }) => {
+  await page.goto('./#/entrar');
+  await page.getByRole('button', { name: 'Fazer Login' }).click();
+  await page.getByRole('link', { name: 'Vacinação' }).click();
+  const botao = page.getByRole('button', { name: /Baixar carteira em PDF/ });
+  await botao.focus();
+  await page.keyboard.press('Shift+Tab');
+  await page.keyboard.press('Tab');
+  await expect(botao).toBeFocused();
+  await expect(botao).toHaveCSS('outline-color', 'rgb(255, 255, 255)');
 });
 
 test('cada pessoa que entra vê a própria carteira', async ({ page }) => {
-  for (const [nome, primeiro] of [['Valentina Oliveira Ferreira', 'Valentina'], ['Pedro Melo Rocha', 'Pedro'], ['Lucas Lima Rocha', 'Lucas']]) {
+  for (const [nome, primeiro] of [['Valentina Oliveira Ferreira', 'Valentina'], ['Matheus Rocha Vasconcelos', 'Matheus']]) {
     await page.goto('./#/entrar');
     await page.getByText(nome).click();
     await page.getByRole('button', { name: 'Fazer Login' }).click();
@@ -87,16 +123,24 @@ test('cada pessoa que entra vê a própria carteira', async ({ page }) => {
     await page.getByRole('link', { name: 'Vacinação' }).click();
     await expect(page.locator('.carteira-nome')).toHaveText(nome);
   }
+  // a carteira de quem entrou antes não fica na tela
   await expect(page.getByRole('radio', { name: /Heitor/ })).toHaveCount(0);
+
+  // entrando por e-mail, o PDF fica bloqueado (D22)
+  await page.goto('./#/entrar');
+  await page.locator('.chip-opcao', { hasText: 'E-mail' }).click();
+  await expect(page.getByRole('radio', { name: 'E-mail' })).toBeChecked();
+  await page.getByRole('button', { name: 'Fazer Login' }).click();
+  await page.getByRole('link', { name: 'Vacinação' }).click();
+  await expect(page.getByText(/entre com a sua conta gov.br/)).toBeVisible();
 });
 
 test('todas as telas: sem "não posso tomar", alvos de toque grandes', async ({ page }) => {
   await page.goto('./#/entrar');
   await page.getByRole('button', { name: 'Fazer Login' }).click();
   await expect(page.getByText(/^Olá,/)).toBeVisible();
-  for (const rota of ['/conecta', '/', '/vacinas', '/vacinas?aba=proximas', '/historico', '/mapa', '/lembretes', '/atualizar-caderneta', '/unidades/1']) {
+  for (const rota of ['/conecta', '/', '/vacinas', '/vacinas?aba=proximas', '/historico', '/mapa', '/lembretes', '/atualizar-caderneta', '/ouvidoria', '/unidades/1', '/mapa?vacina=4']) {
     await page.evaluate((r) => { location.hash = r; }, rota);
-    await expect(page.locator('.spinner')).toHaveCount(0);
     await expect(page.locator('.spinner')).toHaveCount(0);
     const texto = (await page.locator('body').innerText()).toLowerCase();
     expect(texto, rota).not.toContain('não posso tomar');

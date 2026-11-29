@@ -1,7 +1,6 @@
-import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { useSituacao } from '../api/consultas';
-import type { SituacaoDose } from '../api/tipos';
+import type { VacinaSituacao } from '../api/tipos';
 import { AbasSituacao } from '../componentes/AbasSituacao';
 import { Avisos } from '../componentes/Avisos';
 import { CartaoVacina } from '../componentes/CartaoVacina';
@@ -11,47 +10,40 @@ import { Cabecalho } from '../componentes/Layout';
 import { SeletorPessoa } from '../componentes/SeletorPessoa';
 import { usePessoaAtiva } from '../sessao/usePessoaAtiva';
 import { dataHoraBr } from '../util/datas';
-import { dosesDaVacina, porVacina } from '../util/doses';
-import { ORDEM_ABAS, SITUACOES, situacaoDaAba } from '../util/situacao';
-import { capitalizar } from '../util/texto';
+import { ABAS, abaDoSlug, primeiraAbaComVacina, vacinasDaAba } from '../util/situacao';
 
-const VAZIO: Record<SituacaoDose, string> = {
-  ATRASADA: 'Nenhuma dose atrasada. Que bom!',
-  PODE_TOMAR: 'Nenhuma dose para tomar agora.',
-  EM_DIA: 'Ainda não há doses registradas.',
-  AINDA_NAO_DISPONIVEL: 'Nenhuma dose prevista para depois.',
-};
-
-const INTRO: Record<SituacaoDose, string> = {
-  ATRASADA: 'A data recomendada destas doses já passou. Quando puder, vá a uma unidade de saúde para tomar a dose atrasada.',
-  PODE_TOMAR: 'Estas doses já podem ser tomadas. Vacina é porta aberta: pode ser em qualquer unidade de saúde.',
-  EM_DIA: 'Vacinas com as doses registradas.',
-  AINDA_NAO_DISPONIVEL: 'Estas doses ainda não estão disponíveis, pela idade ou pelo intervalo entre as doses.',
-};
+function Cartoes({ idPessoa, vacinas }: { idPessoa: number; vacinas: VacinaSituacao[] }) {
+  return (
+    <ul className="lista-cartoes">
+      {vacinas.map((v) => (
+        <li key={v.vacina.id}>
+          <CartaoVacina idPessoa={idPessoa} vacina={v} />
+        </li>
+      ))}
+    </ul>
+  );
+}
 
 /** Minha Vacinação (protótipo): aviso da caderneta, abas e cartões das vacinas. */
 export function MinhaVacinacao() {
   const [params, setParams] = useSearchParams();
   const { pessoa } = usePessoaAtiva();
   const situacao = useSituacao(pessoa?.id);
-  const [verForaDaIdade, setVerForaDaIdade] = useState(false);
-  const aba = params.get('aba')
-    ? situacaoDaAba(params.get('aba'))
-    : (ORDEM_ABAS.find((s) => situacao.data?.doses.some((d) => d.situacao === s)) ?? 'ATRASADA');
 
   const titulo = 'Minha Vacinação';
   if (!pessoa || situacao.isPending) return <><Cabecalho titulo={titulo} /><Carregando /></>;
   if (situacao.isError) return <><Cabecalho titulo={titulo} /><Erro erro={situacao.error} tentarDeNovo={() => situacao.refetch()} /></>;
 
-  const { doses, dosesForaDaIdade, avisos, dataUltimaAtualizacao } = situacao.data;
-  const grupos = porVacina(doses.filter((d) => d.situacao === aba));
+  const { vacinas, avisos, dataUltimaAtualizacao } = situacao.data;
+  const aba = params.get('aba') ? abaDoSlug(params.get('aba')) : primeiraAbaComVacina(vacinas);
+  const { noPrazo, encerradas } = vacinasDaAba(vacinas, aba);
 
   return (
     <>
       <Cabecalho titulo={titulo}>
         <SeletorPessoa />
       </Cabecalho>
-      <AbasSituacao aba={aba} aoTrocar={(s) => setParams({ aba: SITUACOES[s].abaSlug }, { replace: true })} idPainel="painel-vacinas" />
+      <AbasSituacao aba={aba} aoTrocar={(s) => setParams({ aba: ABAS[s].slug }, { replace: true })} idPainel="painel-vacinas" />
 
       <div id="painel-vacinas" role="tabpanel" aria-labelledby={`aba-painel-vacinas-${aba}`} className="secao pilha">
         {aba === 'ATRASADA' && (
@@ -63,36 +55,14 @@ export function MinhaVacinacao() {
             </p>
           </div>
         )}
-        <p className="intro">{INTRO[aba]}</p>
-        {grupos.length === 0 ? (
-          <Vazio>{VAZIO[aba]}</Vazio>
-        ) : (
-          <ul className="lista-cartoes">
-            {grupos.map((g) => (
-              <li key={g[0]!.vacina.id}>
-                <CartaoVacina idPessoa={pessoa.id} dosesDaAba={g} todasDaVacina={dosesDaVacina(doses, g[0]!.vacina.id)} />
-              </li>
-            ))}
-          </ul>
-        )}
+        <p className="intro">{ABAS[aba].intro}</p>
+        {noPrazo.length === 0 ? <Vazio>{ABAS[aba].vazio}</Vazio> : <Cartoes idPessoa={pessoa.id} vacinas={noPrazo} />}
 
-        {aba === 'ATRASADA' && dosesForaDaIdade.length > 0 && (
+        {encerradas.length > 0 && (
           <section className="prazo" aria-labelledby="titulo-fora">
             <h2 id="titulo-fora">Converse na unidade de saúde</h2>
-            <p>
-              {dosesForaDaIdade.length === 1 ? 'Há 1 dose' : `Há ${dosesForaDaIdade.length} doses`} sem registro, e a idade
-              indicada para elas já passou. Na unidade, o profissional vê se ainda é preciso tomar.
-            </p>
-            <button type="button" className="botao botao-contorno" aria-expanded={verForaDaIdade} onClick={() => setVerForaDaIdade((v) => !v)}>
-              {verForaDaIdade ? 'Esconder lista' : 'Ver quais são'}
-            </button>
-            {verForaDaIdade && (
-              <ul className="lista-simples">
-                {dosesForaDaIdade.map((d) => (
-                  <li key={d.idDose}>{d.vacina.nome}: {capitalizar(d.nomeDose)} ({d.descricao})</li>
-                ))}
-              </ul>
-            )}
+            <p>A idade indicada para estas vacinas já passou. Na unidade, o profissional vê se ainda é preciso tomar.</p>
+            <Cartoes idPessoa={pessoa.id} vacinas={encerradas} />
           </section>
         )}
 
