@@ -3,6 +3,7 @@ package br.recife.conectasaude.vacinacao.regra;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.Period;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -58,7 +59,8 @@ public final class CalculadoraSituacaoVacinal {
     }
 
     public ResultadoSituacao calcular(LocalDate nascimento, LocalDate hoje, List<RegistroParaRegra> registros) {
-        Map<Integer, RegistroParaRegra> cumpridas = associarRegistros(registros);
+        Map<String, Integer> doseDoRegistro = dePara(nascimento, registros);
+        Map<Integer, RegistroParaRegra> cumpridas = associarRegistros(registros, doseDoRegistro);
 
         List<DoseCalculada> doses = new ArrayList<>();
         List<DoseCalendario> foraDaIdade = new ArrayList<>();
@@ -112,7 +114,7 @@ public final class CalculadoraSituacaoVacinal {
         }
 
         return new ResultadoSituacao(hoje, List.copyOf(doses), List.copyOf(foraDaIdade), resumir(doses), proxima,
-                ultimaAtualizacao, List.copyOf(avisos));
+                ultimaAtualizacao, List.copyOf(avisos), Map.copyOf(doseDoRegistro));
     }
 
     private DoseCalculada calcularDose(DoseCalendario dose, LocalDate nascimento, LocalDate hoje,
@@ -189,21 +191,55 @@ public final class CalculadoraSituacaoVacinal {
     }
 
     /**
-     * Liga cada registro a uma dose do calendário. Ordem: (1) de-para direto ({@code idDoseEsquema});
-     * (2) equivalências configuradas (ex.: tetra viral = SCR D2 + varicela D1); (3) registro sem
+     * De-para de cada registro: a dose que a fonte já informa ou, sem ela, a dose da mesma vacina com
+     * o mesmo código RNDS (BRDose). Quando o código serve a mais de uma dose (ex.: reforços da men
+     * ACWY), vale a de idade recomendada mais próxima da data da aplicação; a dose não é descartada
+     * por ter sido aplicada antes da idade mínima. A estratégia não é considerada. Registros com equivalência configurada não entram aqui.
+     */
+    private Map<String, Integer> dePara(LocalDate nascimento, List<RegistroParaRegra> registros) {
+        Map<String, Integer> doseDoRegistro = new HashMap<>();
+        for (RegistroParaRegra r : registros) {
+            if (r.idDoseEsquema() != null) {
+                doseDoRegistro.put(r.idRegistro(), r.idDoseEsquema());
+                continue;
+            }
+            if (r.idVacina() == null || r.codigoDose() == null
+                    || !equivalencias.de(r.codigoImunobiologico()).isEmpty()) {
+                continue;
+            }
+            calendario.stream()
+                    .filter(d -> d.idVacina() == r.idVacina() && r.codigoDose().equals(d.codigoDoseRnds()))
+                    .min(Comparator.comparingLong(d -> distanciaDaIdade(d, nascimento, r.dataAplicacao())))
+                    .ifPresent(d -> doseDoRegistro.put(r.idRegistro(), d.idDose()));
+        }
+        return doseDoRegistro;
+    }
+
+    /** Dias entre a aplicação e a idade recomendada da dose (sem ela, a idade mínima). */
+    private static long distanciaDaIdade(DoseCalendario d, LocalDate nascimento, LocalDate data) {
+        Period idade = d.idadeRecomendada() != null ? d.idadeRecomendada()
+                : Objects.requireNonNullElse(d.idadeMinima(), Period.ZERO);
+        return Math.abs(ChronoUnit.DAYS.between(nascimento.plus(idade), data));
+    }
+
+    /**
+     * Liga cada dose do calendário ao registro que a cumpre. Ordem: (1) {@link #dePara}; (2)
+     * equivalências configuradas (ex.: tetra viral = SCR D2 + varicela D1); (3) registro sem
      * dose do calendário, mas com vacina do catálogo, cumpre a primeira dose ainda sem registro
      * dessa vacina (ex.: HPV em esquema especial cumpre a dose de rotina) [provisório].
      */
-    private Map<Integer, RegistroParaRegra> associarRegistros(List<RegistroParaRegra> registros) {
+    private Map<Integer, RegistroParaRegra> associarRegistros(List<RegistroParaRegra> registros,
+            Map<String, Integer> doseDoRegistro) {
         List<RegistroParaRegra> porData = registros.stream()
                 .sorted(Comparator.comparing(RegistroParaRegra::dataAplicacao)
-                        .thenComparingInt(RegistroParaRegra::idRegistro))
+                        .thenComparing(RegistroParaRegra::idRegistro))
                 .toList();
         Map<Integer, RegistroParaRegra> cumpridas = new HashMap<>();
         List<RegistroParaRegra> semDose = new ArrayList<>();
         for (RegistroParaRegra r : porData) {
-            if (r.idDoseEsquema() != null) {
-                cumpridas.putIfAbsent(r.idDoseEsquema(), r);
+            Integer idDose = doseDoRegistro.get(r.idRegistro());
+            if (idDose != null) {
+                cumpridas.putIfAbsent(idDose, r);
             } else {
                 semDose.add(r);
             }

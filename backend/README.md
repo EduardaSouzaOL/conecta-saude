@@ -12,6 +12,17 @@ docker compose -f ../docker-compose.yml up -d
 
 As variáveis do banco (`MYSQL_HOST`, `MYSQL_PORT`, `MYSQL_DATABASE`, `MYSQL_USER`, `MYSQL_PASSWORD`) são as mesmas do `.env`.
 
+## Fonte dos registros
+
+Por padrão os registros vêm do espelho no banco. Para lê-los de arquivos no formato da RNDS (um `Immunization` por `.json`), sem acesso à RNDS:
+
+```bash
+MINHA_VACINACAO_FONTE=fhir MINHA_VACINACAO_FHIR_PASTA=../docs/banco-de-dados/sintetico/exemplos-fhir \
+  ./mvnw spring-boot:run -Dspring-boot.run.profiles=dev
+```
+
+Pessoas, calendário e unidades continuam vindo do banco; o paciente é achado pelo CPF ou CNS. A pasta é lida na subida e um arquivo inválido impede a aplicação de subir. Só entram registros `completed`. O conversor ainda não lê o estabelecimento (CNES), então esses registros ficam sem unidade.
+
 ## Login no perfil dev
 
 Enquanto o SSO do Conecta não existe, os perfis `dev` e `test` aceitam um **token falso** que diz qual pessoa sintética está logada:

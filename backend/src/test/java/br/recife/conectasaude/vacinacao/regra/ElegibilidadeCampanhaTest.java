@@ -7,6 +7,7 @@ import br.recife.conectasaude.vacinacao.regra.ElegibilidadeCampanha.FaixaEtaria;
 import java.time.LocalDate;
 import java.time.Period;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import org.junit.jupiter.api.Test;
 
@@ -21,7 +22,7 @@ class ElegibilidadeCampanhaTest {
 
     static ResultadoSituacao situacao(DoseCalculada... doses) {
         return new ResultadoSituacao(HOJE, List.of(doses), List.of(), new ResultadoSituacao.Resumo(0, 0, 0, 0), null,
-                null, List.of());
+                null, List.of(), Map.of());
     }
 
     static DoseCalculada dose(int idVacina, Situacao situacao) {

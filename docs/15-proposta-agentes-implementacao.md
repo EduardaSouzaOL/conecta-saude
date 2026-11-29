@@ -38,7 +38,7 @@ O serviço lê os registros por uma interface única, para trocar a fonte sem me
 
 ```java
 public interface FonteRegistrosVacinacao {
-    List<RegistroVacinacao> buscarPorPessoa(String cpfOuCns);
+    List<RegistroVacinacao> buscarPorPessoa(IdentificacaoPessoa pessoa);
 }
 ```
 

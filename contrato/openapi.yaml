@@ -1,10 +1,10 @@
 openapi: 3.1.0
 info:
   title: Minha vacinação · API do ConectaSaúde Recife
-  version: 0.9.0
+  version: 0.10.0
   summary: Situação vacinal, histórico de doses, lembretes, unidades, campanhas e vacinas para o módulo "Minha vacinação" do Conecta Recife.
   description: |
-    Contrato **v0.9.0** do microsserviço do módulo "Minha vacinação" (decisão D14). É a fonte de verdade
+    Contrato **v0.10.0** do microsserviço do módulo "Minha vacinação" (decisão D14). É a fonte de verdade
     para o backend (Spring Boot) e para o front web (React + TypeScript, D12/D15).
 
     Regras que valem para toda a API:
@@ -336,7 +336,7 @@ paths:
                       totalEtapas: 2
                       trilhaDoses:
                         - { idDose: 14, idEsquema: 6, numeroDose: 1, nomeDose: 1ª dose, descricao: 2 meses, estado: ATRASADA, dataRecomendada: '2026-07-07', dataDisponivel: '2026-06-22', registro: null, orientacoes: [] }
-                        - { idDose: 15, idEsquema: 6, numeroDose: 2, nomeDose: 2ª dose, descricao: 4 meses, estado: TOMADA, dataRecomendada: '2026-09-07', dataDisponivel: null, registro: { idRegistro: 41, dataAplicacao: '2026-11-08', transcricao: false, unidade: { id: 7, nome: USF Fictícia Afogados } }, orientacoes: [] }
+                        - { idDose: 15, idEsquema: 6, numeroDose: 2, nomeDose: 2ª dose, descricao: 4 meses, estado: TOMADA, dataRecomendada: '2026-09-07', dataDisponivel: null, registro: { idRegistro: SIM-RIA-000041, dataAplicacao: '2026-11-08', transcricao: false, unidade: { id: 7, nome: USF Fictícia Afogados } }, orientacoes: [] }
                       dataUltimaDose: '2026-11-08'
                       periodicidadeTexto: null
                       proximaDataDisponivel: null
@@ -352,22 +352,22 @@ paths:
                         totalEtapas: 2
                         trilhaDoses:
                           - { idDose: 14, idEsquema: 6, numeroDose: 1, nomeDose: 1ª dose, descricao: 2 meses, estado: ATRASADA, dataRecomendada: '2026-07-07', dataDisponivel: '2026-06-22', registro: null, orientacoes: [] }
-                          - { idDose: 15, idEsquema: 6, numeroDose: 2, nomeDose: 2ª dose, descricao: 4 meses, estado: TOMADA, dataRecomendada: '2026-09-07', dataDisponivel: null, registro: { idRegistro: 41, dataAplicacao: '2026-11-08', transcricao: false, unidade: { id: 7, nome: USF Fictícia Afogados } }, orientacoes: [] }
+                          - { idDose: 15, idEsquema: 6, numeroDose: 2, nomeDose: 2ª dose, descricao: 4 meses, estado: TOMADA, dataRecomendada: '2026-09-07', dataDisponivel: null, registro: { idRegistro: SIM-RIA-000041, dataAplicacao: '2026-11-08', transcricao: false, unidade: { id: 7, nome: USF Fictícia Afogados } }, orientacoes: [] }
                         dataUltimaDose: '2026-11-08'
                         periodicidadeTexto: null
                         proximaDataDisponivel: null
                         podeVerOndeTomar: true
                     doses:
-                      - { idDose: 1, idEsquema: 1, vacina: { id: 1, nome: BCG }, numeroDose: 1, nomeDose: dose única, descricao: Ao nascer (dose única), situacao: EM_DIA, dataRecomendada: '2026-05-07', dataDisponivel: '2026-05-07', registro: { idRegistro: 35, dataAplicacao: '2026-05-07', transcricao: false, unidade: { id: 12, nome: Maternidade Fictícia Recife } }, orientacoes: [] }
-                      - { idDose: 2, idEsquema: 2, vacina: { id: 2, nome: Hepatite B }, numeroDose: 1, nomeDose: dose, descricao: Ao nascer (até 30 dias), situacao: EM_DIA, dataRecomendada: '2026-05-07', dataDisponivel: '2026-05-07', registro: { idRegistro: 36, dataAplicacao: '2026-05-07', transcricao: false, unidade: { id: 12, nome: Maternidade Fictícia Recife } }, orientacoes: [] }
-                      - { idDose: 6, idEsquema: 4, vacina: { id: 3, nome: Penta (DTP/Hib/HB) }, numeroDose: 1, nomeDose: 1ª dose, descricao: 2 meses, situacao: EM_DIA, dataRecomendada: '2026-07-07', dataDisponivel: '2026-06-22', registro: { idRegistro: 37, dataAplicacao: '2026-07-17', transcricao: false, unidade: { id: 7, nome: USF Fictícia Afogados } }, orientacoes: [] }
-                      - { idDose: 9, idEsquema: 5, vacina: { id: 4, nome: Poliomielite inativada (VIP) }, numeroDose: 1, nomeDose: 1ª dose, descricao: 2 meses, situacao: EM_DIA, dataRecomendada: '2026-07-07', dataDisponivel: '2026-06-22', registro: { idRegistro: 39, dataAplicacao: '2026-07-20', transcricao: false, unidade: { id: 7, nome: USF Fictícia Afogados } }, orientacoes: [] }
+                      - { idDose: 1, idEsquema: 1, vacina: { id: 1, nome: BCG }, numeroDose: 1, nomeDose: dose única, descricao: Ao nascer (dose única), situacao: EM_DIA, dataRecomendada: '2026-05-07', dataDisponivel: '2026-05-07', registro: { idRegistro: SIM-RIA-000035, dataAplicacao: '2026-05-07', transcricao: false, unidade: { id: 12, nome: Maternidade Fictícia Recife } }, orientacoes: [] }
+                      - { idDose: 2, idEsquema: 2, vacina: { id: 2, nome: Hepatite B }, numeroDose: 1, nomeDose: dose, descricao: Ao nascer (até 30 dias), situacao: EM_DIA, dataRecomendada: '2026-05-07', dataDisponivel: '2026-05-07', registro: { idRegistro: SIM-RIA-000036, dataAplicacao: '2026-05-07', transcricao: false, unidade: { id: 12, nome: Maternidade Fictícia Recife } }, orientacoes: [] }
+                      - { idDose: 6, idEsquema: 4, vacina: { id: 3, nome: Penta (DTP/Hib/HB) }, numeroDose: 1, nomeDose: 1ª dose, descricao: 2 meses, situacao: EM_DIA, dataRecomendada: '2026-07-07', dataDisponivel: '2026-06-22', registro: { idRegistro: SIM-RIA-000037, dataAplicacao: '2026-07-17', transcricao: false, unidade: { id: 7, nome: USF Fictícia Afogados } }, orientacoes: [] }
+                      - { idDose: 9, idEsquema: 5, vacina: { id: 4, nome: Poliomielite inativada (VIP) }, numeroDose: 1, nomeDose: 1ª dose, descricao: 2 meses, situacao: EM_DIA, dataRecomendada: '2026-07-07', dataDisponivel: '2026-06-22', registro: { idRegistro: SIM-RIA-000039, dataAplicacao: '2026-07-20', transcricao: false, unidade: { id: 7, nome: USF Fictícia Afogados } }, orientacoes: [] }
                       - { idDose: 14, idEsquema: 6, vacina: { id: 5, nome: Rotavírus humano }, numeroDose: 1, nomeDose: 1ª dose, descricao: 2 meses, situacao: ATRASADA, dataRecomendada: '2026-07-07', dataDisponivel: '2026-06-22', registro: null, orientacoes: [] }
-                      - { idDose: 16, idEsquema: 7, vacina: { id: 6, nome: Pneumocócica 10-valente }, numeroDose: 1, nomeDose: 1ª dose, descricao: 2 meses, situacao: EM_DIA, dataRecomendada: '2026-07-07', dataDisponivel: '2026-07-07', registro: { idRegistro: 42, dataAplicacao: '2026-07-21', transcricao: false, unidade: { id: 7, nome: USF Fictícia Afogados } }, orientacoes: [] }
+                      - { idDose: 16, idEsquema: 7, vacina: { id: 6, nome: Pneumocócica 10-valente }, numeroDose: 1, nomeDose: 1ª dose, descricao: 2 meses, situacao: EM_DIA, dataRecomendada: '2026-07-07', dataDisponivel: '2026-07-07', registro: { idRegistro: SIM-RIA-000042, dataAplicacao: '2026-07-21', transcricao: false, unidade: { id: 7, nome: USF Fictícia Afogados } }, orientacoes: [] }
                       - { idDose: 19, idEsquema: 8, vacina: { id: 7, nome: Meningocócica C conjugada }, numeroDose: 1, nomeDose: 1ª dose, descricao: 3 meses, situacao: ATRASADA, dataRecomendada: '2026-08-07', dataDisponivel: '2026-07-07', registro: null, orientacoes: [] }
-                      - { idDose: 7, idEsquema: 4, vacina: { id: 3, nome: Penta (DTP/Hib/HB) }, numeroDose: 2, nomeDose: 2ª dose, descricao: 4 meses, situacao: EM_DIA, dataRecomendada: '2026-09-07', dataDisponivel: '2026-08-16', registro: { idRegistro: 38, dataAplicacao: '2026-09-06', transcricao: false, unidade: { id: 7, nome: USF Fictícia Afogados } }, orientacoes: [] }
-                      - { idDose: 10, idEsquema: 5, vacina: { id: 4, nome: Poliomielite inativada (VIP) }, numeroDose: 2, nomeDose: 2ª dose, descricao: 4 meses, situacao: EM_DIA, dataRecomendada: '2026-09-07', dataDisponivel: '2026-08-19', registro: { idRegistro: 40, dataAplicacao: '2026-11-07', transcricao: false, unidade: { id: 7, nome: USF Fictícia Afogados } }, orientacoes: [] }
-                      - { idDose: 15, idEsquema: 6, vacina: { id: 5, nome: Rotavírus humano }, numeroDose: 2, nomeDose: 2ª dose, descricao: 4 meses, situacao: EM_DIA, dataRecomendada: '2026-09-07', dataDisponivel: null, registro: { idRegistro: 41, dataAplicacao: '2026-11-08', transcricao: false, unidade: { id: 7, nome: USF Fictícia Afogados } }, orientacoes: [] }
+                      - { idDose: 7, idEsquema: 4, vacina: { id: 3, nome: Penta (DTP/Hib/HB) }, numeroDose: 2, nomeDose: 2ª dose, descricao: 4 meses, situacao: EM_DIA, dataRecomendada: '2026-09-07', dataDisponivel: '2026-08-16', registro: { idRegistro: SIM-RIA-000038, dataAplicacao: '2026-09-06', transcricao: false, unidade: { id: 7, nome: USF Fictícia Afogados } }, orientacoes: [] }
+                      - { idDose: 10, idEsquema: 5, vacina: { id: 4, nome: Poliomielite inativada (VIP) }, numeroDose: 2, nomeDose: 2ª dose, descricao: 4 meses, situacao: EM_DIA, dataRecomendada: '2026-09-07', dataDisponivel: '2026-08-19', registro: { idRegistro: SIM-RIA-000040, dataAplicacao: '2026-11-07', transcricao: false, unidade: { id: 7, nome: USF Fictícia Afogados } }, orientacoes: [] }
+                      - { idDose: 15, idEsquema: 6, vacina: { id: 5, nome: Rotavírus humano }, numeroDose: 2, nomeDose: 2ª dose, descricao: 4 meses, situacao: EM_DIA, dataRecomendada: '2026-09-07', dataDisponivel: null, registro: { idRegistro: SIM-RIA-000041, dataAplicacao: '2026-11-08', transcricao: false, unidade: { id: 7, nome: USF Fictícia Afogados } }, orientacoes: [] }
                       - { idDose: 17, idEsquema: 7, vacina: { id: 6, nome: Pneumocócica 10-valente }, numeroDose: 2, nomeDose: 2ª dose, descricao: 4 meses, situacao: ATRASADA, dataRecomendada: '2026-09-07', dataDisponivel: '2026-08-20', registro: null, orientacoes: [] }
                       - { idDose: 20, idEsquema: 8, vacina: { id: 7, nome: Meningocócica C conjugada }, numeroDose: 2, nomeDose: 2ª dose, descricao: 5 meses, situacao: AINDA_NAO_DISPONIVEL, dataRecomendada: '2026-10-07', dataDisponivel: null, registro: null, orientacoes: [{ codigo: DOSE_ANTERIOR_SEM_REGISTRO, mensagem: 'Não encontramos a dose anterior no seu registro. Procure uma unidade de saúde.' }] }
                       - { idDose: 8, idEsquema: 4, vacina: { id: 3, nome: Penta (DTP/Hib/HB) }, numeroDose: 3, nomeDose: 3ª dose, descricao: 6 meses, situacao: ATRASADA, dataRecomendada: '2026-11-07', dataDisponivel: '2026-10-06', registro: null, orientacoes: [] }
@@ -410,15 +410,15 @@ paths:
                         etapaAtual: 1
                         totalEtapas: 2
                         trilhaDoses:
-                          - { idDose: 19, idEsquema: 8, numeroDose: 1, nomeDose: 1ª dose, descricao: 3 meses, estado: TOMADA, dataRecomendada: '2026-10-13', dataDisponivel: '2026-09-13', registro: { idRegistro: 615, dataAplicacao: '2026-10-20', transcricao: false, unidade: { id: 1, nome: USF Fictícia Boa Vista } }, orientacoes: [] }
+                          - { idDose: 19, idEsquema: 8, numeroDose: 1, nomeDose: 1ª dose, descricao: 3 meses, estado: TOMADA, dataRecomendada: '2026-10-13', dataDisponivel: '2026-09-13', registro: { idRegistro: SIM-RIA-000615, dataAplicacao: '2026-10-20', transcricao: false, unidade: { id: 1, nome: USF Fictícia Boa Vista } }, orientacoes: [] }
                           - { idDose: 20, idEsquema: 8, numeroDose: 2, nomeDose: 2ª dose, descricao: 5 meses, estado: DISPONIVEL, dataRecomendada: '2026-12-13', dataDisponivel: '2026-11-19', registro: null, orientacoes: [] }
                         dataUltimaDose: '2026-10-20'
                         periodicidadeTexto: null
                         proximaDataDisponivel: '2026-11-19'
                         podeVerOndeTomar: true
                     doses:
-                      - { idDose: 6, idEsquema: 4, vacina: { id: 3, nome: Penta (DTP/Hib/HB) }, numeroDose: 1, nomeDose: 1ª dose, descricao: 2 meses, situacao: EM_DIA, dataRecomendada: '2026-09-13', dataDisponivel: '2026-08-28', registro: { idRegistro: 611, dataAplicacao: '2026-10-26', transcricao: false, unidade: { id: 1, nome: USF Fictícia Boa Vista } }, orientacoes: [] }
-                      - { idDose: 19, idEsquema: 8, vacina: { id: 7, nome: Meningocócica C conjugada }, numeroDose: 1, nomeDose: 1ª dose, descricao: 3 meses, situacao: EM_DIA, dataRecomendada: '2026-10-13', dataDisponivel: '2026-09-13', registro: { idRegistro: 615, dataAplicacao: '2026-10-20', transcricao: false, unidade: { id: 1, nome: USF Fictícia Boa Vista } }, orientacoes: [] }
+                      - { idDose: 6, idEsquema: 4, vacina: { id: 3, nome: Penta (DTP/Hib/HB) }, numeroDose: 1, nomeDose: 1ª dose, descricao: 2 meses, situacao: EM_DIA, dataRecomendada: '2026-09-13', dataDisponivel: '2026-08-28', registro: { idRegistro: SIM-RIA-000611, dataAplicacao: '2026-10-26', transcricao: false, unidade: { id: 1, nome: USF Fictícia Boa Vista } }, orientacoes: [] }
+                      - { idDose: 19, idEsquema: 8, vacina: { id: 7, nome: Meningocócica C conjugada }, numeroDose: 1, nomeDose: 1ª dose, descricao: 3 meses, situacao: EM_DIA, dataRecomendada: '2026-10-13', dataDisponivel: '2026-09-13', registro: { idRegistro: SIM-RIA-000615, dataAplicacao: '2026-10-20', transcricao: false, unidade: { id: 1, nome: USF Fictícia Boa Vista } }, orientacoes: [] }
                       - { idDose: 7, idEsquema: 4, vacina: { id: 3, nome: Penta (DTP/Hib/HB) }, numeroDose: 2, nomeDose: 2ª dose, descricao: 4 meses, situacao: AINDA_NAO_DISPONIVEL, dataRecomendada: '2026-11-13', dataDisponivel: '2026-11-25', registro: null, orientacoes: [{ codigo: ATUALIZAR_CADERNETA, mensagem: 'Procure uma unidade de saúde para atualizar sua caderneta.' }] }
                       - { idDose: 10, idEsquema: 5, vacina: { id: 4, nome: Poliomielite inativada (VIP) }, numeroDose: 2, nomeDose: 2ª dose, descricao: 4 meses, situacao: ATRASADA, dataRecomendada: '2026-11-13', dataDisponivel: '2026-10-12', registro: null, orientacoes: [] }
                       - { idDose: 20, idEsquema: 8, vacina: { id: 7, nome: Meningocócica C conjugada }, numeroDose: 2, nomeDose: 2ª dose, descricao: 5 meses, situacao: PODE_TOMAR, dataRecomendada: '2026-12-13', dataDisponivel: '2026-11-19', registro: null, orientacoes: [] }
@@ -473,8 +473,8 @@ paths:
                       - { idDose: 15, idEsquema: 6, vacina: { id: 5, nome: Rotavírus humano }, numeroDose: 2, nomeDose: 2ª dose, descricao: 4 meses, situacao: ATRASADA, dataRecomendada: '2025-10-19', dataDisponivel: '2025-10-04', registro: null, orientacoes: [] }
                       - { idDose: 11, idEsquema: 5, vacina: { id: 4, nome: Poliomielite inativada (VIP) }, numeroDose: 3, nomeDose: 3ª dose, descricao: 6 meses, situacao: ATRASADA, dataRecomendada: '2025-12-19', dataDisponivel: '2025-12-28', registro: null, orientacoes: [] }
                       - { idDose: 21, idEsquema: 9, vacina: { id: 8, nome: Meningocócica ACWY }, numeroDose: 1, nomeDose: reforço, descricao: Reforço aos 12 meses, situacao: ATRASADA, dataRecomendada: '2026-06-19', dataDisponivel: '2026-06-19', registro: null, orientacoes: [] }
-                      - { idDose: 26, idEsquema: 12, vacina: { id: 10, nome: Tríplice viral (SCR) }, numeroDose: 2, nomeDose: 2ª dose, descricao: 15 meses, situacao: EM_DIA, dataRecomendada: '2026-09-19', dataDisponivel: '2026-07-17', registro: { idRegistro: 1266, dataAplicacao: '2026-09-20', transcricao: false, unidade: { id: 7, nome: USF Fictícia Afogados } }, orientacoes: [] }
-                      - { idDose: 27, idEsquema: 13, vacina: { id: 11, nome: Varicela }, numeroDose: 1, nomeDose: 1ª dose, descricao: 15 meses, situacao: EM_DIA, dataRecomendada: '2026-09-19', dataDisponivel: '2026-09-19', registro: { idRegistro: 1267, dataAplicacao: '2026-10-01', transcricao: false, unidade: { id: 7, nome: USF Fictícia Afogados } }, orientacoes: [] }
+                      - { idDose: 26, idEsquema: 12, vacina: { id: 10, nome: Tríplice viral (SCR) }, numeroDose: 2, nomeDose: 2ª dose, descricao: 15 meses, situacao: EM_DIA, dataRecomendada: '2026-09-19', dataDisponivel: '2026-07-17', registro: { idRegistro: SIM-RIA-001266, dataAplicacao: '2026-09-20', transcricao: false, unidade: { id: 7, nome: USF Fictícia Afogados } }, orientacoes: [] }
+                      - { idDose: 27, idEsquema: 13, vacina: { id: 11, nome: Varicela }, numeroDose: 1, nomeDose: 1ª dose, descricao: 15 meses, situacao: EM_DIA, dataRecomendada: '2026-09-19', dataDisponivel: '2026-09-19', registro: { idRegistro: SIM-RIA-001267, dataAplicacao: '2026-10-01', transcricao: false, unidade: { id: 7, nome: USF Fictícia Afogados } }, orientacoes: [] }
                       - { idDose: 30, idEsquema: 15, vacina: { id: 13, nome: DTP (tríplice bacteriana) }, numeroDose: 1, nomeDose: 1º reforço, descricao: 1º reforço aos 15 meses, situacao: ATRASADA, dataRecomendada: '2026-09-19', dataDisponivel: '2026-06-30', registro: null, orientacoes: [] }
                       - { idDose: 13, idEsquema: 5, vacina: { id: 4, nome: Poliomielite inativada (VIP) }, numeroDose: 5, nomeDose: 2º reforço, descricao: 2º reforço aos 4 anos, situacao: AINDA_NAO_DISPONIVEL, dataRecomendada: '2029-06-19', dataDisponivel: '2029-06-19', registro: null, orientacoes: [] }
                       - { idDose: 24, idEsquema: 11, vacina: { id: 9, nome: Febre amarela }, numeroDose: 2, nomeDose: reforço, descricao: Reforço aos 4 anos, situacao: AINDA_NAO_DISPONIVEL, dataRecomendada: '2029-06-19', dataDisponivel: '2029-06-19', registro: null, orientacoes: [] }
@@ -528,7 +528,7 @@ paths:
                     idPessoa: 5
                     dataUltimaAtualizacao: '2026-11-11T14:56:00-03:00'
                     registros:
-                      - id: 41
+                      - id: SIM-RIA-000041
                         idDose: 15
                         vacina: { id: 5, nome: Rotavírus humano }
                         imunobiologico: { codigo: '45', sigla: ROTA }
@@ -540,7 +540,7 @@ paths:
                         unidade: { id: 7, nome: USF Fictícia Afogados }
                         transcricao: false
                         dataRegistroNaFonte: '2026-11-11T14:56:00-03:00'
-                      - id: 40
+                      - id: SIM-RIA-000040
                         idDose: 10
                         vacina: { id: 4, nome: Poliomielite inativada (VIP) }
                         imunobiologico: { codigo: '22', sigla: VIP }
@@ -552,7 +552,7 @@ paths:
                         unidade: { id: 7, nome: USF Fictícia Afogados }
                         transcricao: false
                         dataRegistroNaFonte: '2026-11-10T09:29:00-03:00'
-                      - id: 38
+                      - id: SIM-RIA-000038
                         idDose: 7
                         vacina: { id: 3, nome: Penta (DTP/Hib/HB) }
                         imunobiologico: { codigo: '42', sigla: Penta }
@@ -570,7 +570,7 @@ paths:
                     idPessoa: 1
                     dataUltimaAtualizacao: '2026-10-24T17:06:00-03:00'
                     registros:
-                      - id: 6
+                      - id: SIM-RIA-000006
                         idDose: 36
                         vacina: { id: 16, nome: Influenza }
                         imunobiologico: { codigo: '33', sigla: INF3 }
@@ -695,9 +695,9 @@ paths:
                       - { id: 8, nome: Diarreia por rotavírus }
                     protocolo:
                       - { idDose: 14, idEsquema: 6, numeroDose: 1, nomeDose: 1ª dose, descricao: 2 meses, estado: ATRASADA, dataRecomendada: '2026-07-07', dataDisponivel: '2026-06-22', registro: null, orientacoes: [] }
-                      - { idDose: 15, idEsquema: 6, numeroDose: 2, nomeDose: 2ª dose, descricao: 4 meses, estado: TOMADA, dataRecomendada: '2026-09-07', dataDisponivel: null, registro: { idRegistro: 41, dataAplicacao: '2026-11-08', transcricao: false, unidade: { id: 7, nome: USF Fictícia Afogados } }, orientacoes: [] }
+                      - { idDose: 15, idEsquema: 6, numeroDose: 2, nomeDose: 2ª dose, descricao: 4 meses, estado: TOMADA, dataRecomendada: '2026-09-07', dataDisponivel: null, registro: { idRegistro: SIM-RIA-000041, dataAplicacao: '2026-11-08', transcricao: false, unidade: { id: 7, nome: USF Fictícia Afogados } }, orientacoes: [] }
                     registros:
-                      - id: 41
+                      - id: SIM-RIA-000041
                         idDose: 15
                         vacina: { id: 5, nome: Rotavírus humano }
                         imunobiologico: { codigo: '45', sigla: ROTA }
@@ -1716,7 +1716,8 @@ components:
       required: [idRegistro, dataAplicacao, transcricao, unidade]
       properties:
         idRegistro:
-          type: integer
+          type: string
+          description: Identificador do registro na fonte (o mesmo `id` de `RegistroVacinacao`).
         dataAplicacao:
           type: string
           format: date
@@ -2118,7 +2119,8 @@ components:
       required: [id, idDose, vacina, imunobiologico, dose, estrategia, dataAplicacao, lote, fabricante, unidade, transcricao, dataRegistroNaFonte]
       properties:
         id:
-          type: integer
+          type: string
+          description: Identificador do registro na fonte (o `identifier` do `Immunization`, por exemplo). Texto opaco.
         idDose:
           type: [integer, 'null']
           description: Dose do calendário que este registro cumpre. `null` quando o registro não se encaixa no calendário (ex. tetra viral, HPV em esquema especial)

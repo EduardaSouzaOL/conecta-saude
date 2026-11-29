@@ -27,12 +27,12 @@ class FonteBancoSinteticoTest extends BancoDeTeste {
     @Test
     void buscaPorCnsOuCpf() {
         Pessoa heitor = pessoas.findById(5).orElseThrow();
-        List<RegistroVacinacao> porCns = fonte.buscarPorPessoa(heitor.getCns());
+        List<RegistroVacinacao> porCns = fonte.buscarPorPessoa(new IdentificacaoPessoa(null, heitor.getCns()));
         assertThat(porCns).hasSize(8);
-        assertThat(fonte.buscarPorPessoa(heitor.getCpf())).isEqualTo(porCns);
+        assertThat(fonte.buscarPorPessoa(new IdentificacaoPessoa(heitor.getCpf(), null))).isEqualTo(porCns);
 
         RegistroVacinacao maisRecente = porCns.get(0);
-        assertThat(maisRecente.idRegistro()).isEqualTo(41);
+        assertThat(maisRecente.identificadorExterno()).isEqualTo("SIM-RIA-000041");
         assertThat(maisRecente.idDoseEsquema()).isEqualTo(15);
         assertThat(maisRecente.codigoImunobiologico()).isEqualTo("45");
         assertThat(maisRecente.codigoDose()).isEqualTo("2");
@@ -43,9 +43,9 @@ class FonteBancoSinteticoTest extends BancoDeTeste {
 
     @Test
     void pessoaDesconhecidaOuIdentificadorInvalido() {
-        assertThat(fonte.buscarPorPessoa("00000000000")).isEmpty();
-        assertThat(fonte.buscarPorPessoa("123")).isEmpty();
-        assertThat(fonte.buscarPorPessoa(null)).isEmpty();
+        assertThat(fonte.buscarPorPessoa(new IdentificacaoPessoa("00000000000", null))).isEmpty();
+        assertThat(fonte.buscarPorPessoa(new IdentificacaoPessoa("123", "123"))).isEmpty();
+        assertThat(fonte.buscarPorPessoa(new IdentificacaoPessoa(null, null))).isEmpty();
     }
 
     static List<ExemplosFhir.Exemplo> exemplos() {
@@ -60,15 +60,16 @@ class FonteBancoSinteticoTest extends BancoDeTeste {
         RegistroVacinacao doFhir = conversor.converter(imm, exemplo.identificadorExterno());
         String paciente = conversor.identificadorPaciente(imm).orElseThrow();
 
-        RegistroVacinacao doBanco = fonte.buscarPorPessoa(paciente).stream()
+        // Os exemplos identificam o paciente pelo CPF ou pelo CNS.
+        RegistroVacinacao doBanco = fonte.buscarPorPessoa(new IdentificacaoPessoa(paciente, paciente)).stream()
                 .filter(r -> r.identificadorExterno().equals(exemplo.identificadorExterno()))
                 .findFirst().orElseThrow();
 
-        // Campos que os exemplos não trazem: idRegistro, idDoseEsquema (de-para), validade do
-        // lote, CNES e data de registro na fonte.
+        // Campos que os exemplos não trazem: idDoseEsquema (de-para), validade do lote, CNES e data
+        // de registro na fonte.
         assertThat(doFhir)
                 .usingRecursiveComparison()
-                .ignoringFields("idRegistro", "idDoseEsquema", "dataValidadeLote",
+                .ignoringFields("idDoseEsquema", "dataValidadeLote",
                         "cnesEstabelecimento", "dataRegistroNaFonte")
                 .isEqualTo(doBanco);
     }

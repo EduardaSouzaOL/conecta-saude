@@ -55,8 +55,8 @@ class AgrupadorVacinasTest {
 
         // Quando todas tomadas, destaqueHome é null
         ResultadoSituacao emDia = calc.calcular(LocalDate.of(2025, 5, 1), LocalDate.of(2026, 11, 24), List.of(
-                new RegistroParaRegra(1, 1, "15", 1, LocalDate.of(2025, 5, 1), false, null),
-                new RegistroParaRegra(2, 25, "24", 10, LocalDate.of(2026, 5, 1), false, null)));
+                new RegistroParaRegra("1", 1, "15", 1, LocalDate.of(2025, 5, 1), false, null),
+                new RegistroParaRegra("2", 25, "24", 10, LocalDate.of(2026, 5, 1), false, null)));
         assertThat(AgrupadorVacinas.agrupar(emDia).destaqueHome()).isNull();
         assertThat(AgrupadorVacinas.agrupar(emDia).resumo().emDia()).isEqualTo(2);
     }
@@ -76,8 +76,8 @@ class AgrupadorVacinasTest {
         CalculadoraSituacaoVacinal calc = new CalculadoraSituacaoVacinal(cal, new Equivalencias(Map.of()));
         // Bebê nascido 2025-11-24 (1 ano hoje 2026-11-24): FA D1 tomada aos 9m (D2 só aos 4a); Penta D1 tomada ontem
         ResultadoSituacao sit = calc.calcular(LocalDate.of(2025, 11, 24), LocalDate.of(2026, 11, 24), List.of(
-                new RegistroParaRegra(1, 23, "14", 9, LocalDate.of(2026, 8, 25), false, null),
-                new RegistroParaRegra(2, 6, "42", 3, LocalDate.of(2026, 11, 20), false, null)));
+                new RegistroParaRegra("1", 23, "14", 9, LocalDate.of(2026, 8, 25), false, null),
+                new RegistroParaRegra("2", 6, "42", 3, LocalDate.of(2026, 11, 20), false, null)));
         AgrupadorVacinas.Resultado res = AgrupadorVacinas.agrupar(sit);
 
         AgrupadorVacinas.VacinaCalculada fa = res.vacinas().stream().filter(v -> v.idVacina() == 9).findFirst().orElseThrow();

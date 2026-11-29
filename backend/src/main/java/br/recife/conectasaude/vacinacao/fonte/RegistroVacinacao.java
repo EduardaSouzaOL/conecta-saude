@@ -10,9 +10,9 @@ import java.time.LocalDateTime;
  * <p>Não tem dados do profissional nem motivo de indicação (CID): o módulo não usa e eles não
  * devem circular (RNF04).
  *
- * @param idRegistro id no espelho local ({@code registro_vacinacao}); {@code null} se veio direto da RNDS
- * @param identificadorExterno identificador do registro na fonte (único por fonte, RF25)
- * @param idDoseEsquema dose do calendário (de-para); {@code null} se não se encaixa ou ainda não foi resolvida
+ * @param identificadorExterno identificador do registro na fonte (RF25); é a identidade do registro
+ * @param idDoseEsquema dose do calendário quando a fonte já a conhece; {@code null} = a regra resolve
+ *     pelo código de dose
  * @param codigoImunobiologico {@code vaccineCode} (BRImunobiologico)
  * @param codigoDose {@code protocolApplied.doseNumber} (BRDose)
  * @param codigoEstrategia extensão de estratégia (BREstrategiaVacinacao)
@@ -27,7 +27,6 @@ import java.time.LocalDateTime;
  * @param dataRegistroNaFonte quando o registro ficou disponível na fonte
  */
 public record RegistroVacinacao(
-        Integer idRegistro,
         String identificadorExterno,
         Integer idDoseEsquema,
         String codigoImunobiologico,

@@ -2,6 +2,14 @@
 
 Histórico de versões de [`contrato/openapi.yaml`](../contrato/openapi.yaml). Mudança que quebra compatibilidade sobe a versão em `info.version` e é descrita aqui. Quem mantém: agente `contrato-api` ([15](15-proposta-agentes-implementacao.md), seção 2).
 
+## 0.10.0 · 29/11/2026 · identidade do registro vem da fonte
+
+**Mudança que quebra compatibilidade.** Um registro vindo direto da RNDS não tem id no banco do módulo e era descartado pelo cálculo.
+
+- `RegistroResumo.idRegistro` e `RegistroVacinacao.id`: de `integer` (id local) para `string`, o identificador do registro na fonte (na base sintética, `SIM-RIA-000041`).
+- `RegistroVacinacao.idDose` passa a ser a dose resolvida pelo de-para do módulo, também quando a fonte não a informa.
+- O front precisa regerar os tipos.
+
 ## 0.9.0 · 25/11/2026 · visão por vacina, acompanhamento (SCR-06), dT 10 anos, HepB ≥ 7 anos e corte LGPD 18 anos (D24)
 
 > Decisão D24 (25/11/2026): adequação do contrato e do backend às telas da especificação funcional (`SCR-01`–`SCR-12`) e às normas oficiais do Ministério da Saúde (`IN-2026`, `MNP-2024`, `PNI-REG`, `PT-5.663`) e LGPD/ECA (art. 14, Enunciado CD/ANPD nº 1/2023).

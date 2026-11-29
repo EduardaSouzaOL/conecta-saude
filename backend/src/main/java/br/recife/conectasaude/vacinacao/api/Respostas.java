@@ -38,7 +38,7 @@ public final class Respostas {
 
     public record Aviso(String codigo, String mensagem) {}
 
-    public record RegistroResumo(int idRegistro, LocalDate dataAplicacao, boolean transcricao, UnidadeResumo unidade) {}
+    public record RegistroResumo(String idRegistro, LocalDate dataAplicacao, boolean transcricao, UnidadeResumo unidade) {}
 
     public record DosePrevista(
             int idDose,
@@ -115,7 +115,7 @@ public final class Respostas {
     public record UnidadeResumo(int id, String nome) {}
 
     public record RegistroVacinacao(
-            int id,
+            String id,
             Integer idDose,
             VacinaResumo vacina,
             CodigoDescricao imunobiologico,
