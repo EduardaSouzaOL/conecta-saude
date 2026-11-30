@@ -15,7 +15,8 @@ import org.springframework.web.filter.OncePerRequestFilter;
 
 /**
  * Exige token nas rotas {@code /v1/**}, menos nas do modo visitante ({@link #ROTAS_VISITANTE}):
- * unidades, vacinas, campanhas e, só no perfil dev, a lista de pessoas da tela "Entrar como".
+ * unidades, vacinas, campanhas, ouvidoria (D27) e, só no perfil dev, a lista de pessoas da tela
+ * "Entrar como".
  * Nelas, sem token a requisição segue sem pessoa logada; com token, o token é conferido como nas
  * outras (token inválido = 401). Dado de uma pessoa continua exigindo login.
  *
@@ -33,7 +34,7 @@ public class FiltroAutenticacao extends OncePerRequestFilter {
 
     /** Modo visitante, como o "Continuar sem entrar" do Conecta: só GET de dado público. */
     static final Pattern ROTAS_VISITANTE =
-            Pattern.compile("/v1/(unidades|unidades/\\d+|vacinas|campanhas|demo/pessoas)");
+            Pattern.compile("/v1/(unidades|unidades/\\d+|vacinas|campanhas|ouvidoria|demo/pessoas)");
 
     private final ValidadorToken validador;
 

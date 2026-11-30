@@ -353,7 +353,7 @@ export interface paths {
          *     caderneta ou há outro problema no atendimento de vacinação (RF23). O texto e os canais vêm
          *     prontos; o front mostra sem mudar a redação.
          *
-         *     - **Qualquer forma de login** (D27): gov.br, e-mail ou outra.
+         *     - **Aberta a todos** (D27): responde sem token (modo visitante) e com qualquer forma de login.
          *     - Canais (confirmados em 25/11/2026): Ouvidoria Municipal de Saúde do Recife (0800 281 1520),
          *       WhatsApp ConectaZap ((81) 9117-1407, opção Atendimento e depois Ouvidoria SUS) e
          *       Ouvidoria-Geral do SUS (OuvSUS, 136).
@@ -632,7 +632,7 @@ export interface components {
          * @description Aba em que a vacina aparece (RULE-01, nunca "não posso tomar"):
          *     `ATRASADA` → `PODE_TOMAR` → `EM_DIA` → `PROXIMAS`. Sem dose atrasada nem disponível, a vacina
          *     com alguma dose tomada fica em `EM_DIA`, mesmo com `ATUALIZAR_CADERNETA` (D27); sem nenhuma,
-         *     em `PROXIMAS` (no app, aba "Próxima").
+         *     em `PROXIMAS` (no app, aba "Próximas").
          * @enum {string}
          */
         StatusAbaVacina: "ATRASADA" | "PODE_TOMAR" | "EM_DIA" | "PROXIMAS";
@@ -683,6 +683,12 @@ export interface components {
             dataUltimaDose: string | null;
             /** @description Texto de periodicidade (ex. "Reforço a cada 10 anos"). `null` em `DOSES`. */
             periodicidadeTexto: string | null;
+            /**
+             * Format: date
+             * @description `dataRecomendada` da dose `ATRASADA` mais antiga da vacina, que o front mostra como "Prevista
+             *     para". `null` quando não há dose atrasada (inclui `PRAZO_ENCERRADO`).
+             */
+            dataPrevistaAtraso: string | null;
             /**
              * Format: date
              * @description Menor `dataDisponivel` dentre as doses ainda não tomadas da vacina. `null` quando há dose
@@ -820,6 +826,12 @@ export interface components {
             /** Format: date */
             dataUltimaDose: string | null;
             periodicidadeTexto: string | null;
+            /**
+             * Format: date
+             * @description `dataRecomendada` da dose `ATRASADA` mais antiga da vacina, que o front mostra como "Prevista
+             *     para". `null` quando não há dose atrasada (inclui `PRAZO_ENCERRADO`).
+             */
+            dataPrevistaAtraso: string | null;
             /** Format: date */
             proximaDataDisponivel: string | null;
             podeVerOndeTomar: boolean;
@@ -961,7 +973,7 @@ export interface components {
          *       `dataReferencia` 24/11/2026, até 01/12/2026). O Ministério da Saúde não define
          *       antecedência para lembrete; a revisão sistemática de Currie et al. (BMC Public Health
          *       2024;24:1753) mostra lembretes eficazes enviados de 1 a 7 dias antes e nenhum ensaio com
-         *       30 dias (D21, Adan, 25/11/2026). Doses mais distantes aparecem só na aba "Próxima" do front.
+         *       30 dias (D21, Adan, 25/11/2026). Doses mais distantes aparecem só na aba "Próximas" do front.
          *     - `CAMPANHA_VIGENTE`: cada campanha vigente na `dataReferencia` (as mesmas de
          *       `GET /v1/campanhas?vigentes=true`) **para a qual a pessoa é elegível**, com a regra de
          *       `Campanha.elegivel` (`true`): a pessoa está numa faixa etária da campanha e, se a

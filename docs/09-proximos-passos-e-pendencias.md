@@ -22,9 +22,9 @@
 - [ ] Ajuste ainda sugerido no schema: horário de funcionamento da sala de vacina (o tratamento de registros sem de-para já entrou; ver [05](05-modelo-de-dados.md)).
 
 ### Alinhamento com a SESAU / Emprel
-- [ ] Confirmar com a Emprel/COP quem desenha o topo no app real: o Conecta ou o módulo (D27). Na demonstração é o módulo.
-- [ ] Confirmar com a designer se a vacina iniciada com pedido de atualizar a caderneta fica em "Em dia" (D27).
-- [ ] Confirmar com a Duda a folga de 1 dia para dose registrada antes do prazo (D27).
+- [ ] Fazer o comprovante de vacina que o botão "Ver documentos" vai abrir (D27); hoje o botão está desativado.
+- [ ] Receber o desenho da data prevista na vacina atrasada (a Duda pode adicionar no Figma) (D27).
+- [ ] Definir a folga para dose registrada antes do prazo (hoje 1 dia; a Duda não sabe) (D27).
 - [x] ~~Pedir à SESAU a regra de entrada / de-para das vacinas~~: encontrada nas planilhas oficiais do PNI (Regras de entrada de dados 4, 04/09/2026) e já aplicada (ver [11](11-modelo-rnds-e-base-sintetica.md)).
 - [x] ~~Tabela nacional de fabricantes (BRFabricantePNI)~~: é pública (81 códigos) e já está no banco (ver [12](12-fabricantes-rnds-e-pedido-sesau.md)).
 - [ ] Conferir se os dados abertos "Doses aplicadas pelo PNI" trazem fabricante, lote e CNES para Recife (ver [12](12-fabricantes-rnds-e-pedido-sesau.md)).

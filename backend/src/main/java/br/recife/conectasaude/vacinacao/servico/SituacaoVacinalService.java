@@ -182,6 +182,7 @@ public class SituacaoVacinalService {
                 v.totalEtapas(),
                 v.dataUltimaDose(),
                 v.periodicidadeTexto(),
+                v.dataPrevistaAtraso(),
                 v.proximaDataDisponivel(),
                 v.podeVerOndeTomar(),
                 vacina.getDoencas().stream().map(d -> new Respostas.DoencaResumo(d.getId(), d.getNome())).toList(),
@@ -379,6 +380,7 @@ public class SituacaoVacinalService {
                     v.trilhaCard().stream().map(Mapeamento::doseNaTrilha).toList(),
                     v.dataUltimaDose(),
                     v.periodicidadeTexto(),
+                    v.dataPrevistaAtraso(),
                     v.proximaDataDisponivel(),
                     v.podeVerOndeTomar());
         }

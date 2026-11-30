@@ -31,7 +31,7 @@ Para cada dose do calendário da pessoa, o app aplica o **primeiro** passo que s
 
 A folga de 1 dia não antecipa a data em que a próxima dose fica disponível **[a confirmar com a Duda]**.
 
-**Aba da vacina** (D24, D27): vale a primeira que se aplica entre dose atrasada ("Atrasada"), dose liberada ("Já posso tomar"), prazo encerrado (à parte, em "Atrasada"), alguma dose tomada ("Em dia", mesmo com o pedido de atualizar a caderneta) e, sem nenhuma, "Próxima".
+**Aba da vacina** (D24, D27): vale a primeira que se aplica entre dose atrasada ("Atrasada"), dose liberada ("Já posso tomar"), prazo encerrado (à parte, em "Atrasada"), alguma dose tomada ("Em dia", mesmo com o pedido de atualizar a caderneta) e, sem nenhuma, "Próximas".
 
 **Data em que fica disponível** = a mais tarde entre:
 - nascimento + idade mínima da dose;

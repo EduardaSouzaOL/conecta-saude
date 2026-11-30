@@ -28,7 +28,7 @@ Formato: decisão, contexto, motivo e status. Atualize este arquivo sempre que a
 | D22 | **Canal de ouvidoria (RF23) e carteira de vacinação em PDF (RF09) entram no piloto**, disponíveis **só para quem entrou com login gov.br**; quem entrou com e-mail comum não tem acesso | ✅ Decidido (Duda) | 25/11/2026 |
 | D23 | **Modo visitante e tela "Entrar como" na demonstração**: mapa, unidades, campanhas e conteúdo educativo abrem sem login; o resto pede login. Na demonstração, a entrada é uma lista de pessoas fictícias, como no protótipo do Conecta | ✅ Decidido (Duda) | 25/11/2026 |
 | D24 | **Contrato `v0.9.0` (visão por vacina + `SCR-06`), regras `IN-2026` (dT 10 anos periódica, Hepatite B ≥ 7 anos nunca atrasada, Influenza fora da situação vacinal) e corte LGPD aos 18 anos para dependentes** | ✅ Decidido | 25/11/2026 |
-| D27 | **Respostas da Duda às dúvidas do front (29/11/2026):** sai a folga de 10% (fica 1 dia), vacina iniciada com pedido de atualização vai para "Em dia", aba "Próxima", ouvidoria para qualquer login, botões e topo | ✅ Decidido (parte a confirmar) | 29/11/2026 |
+| D27 | **Respostas da Duda às dúvidas do front (29/11/2026):** 1 dia de folga para dose antecipada, "Em dia" para vacina iniciada com pedido de atualização, data prevista na atrasada, aba "Próximas", ouvidoria aberta a todos, "Ver documentos" ainda sem ação e topo do Conecta | ✅ Decidido (folga a confirmar) | 29/11/2026 |
 
 ## Detalhes
 
@@ -132,13 +132,13 @@ Formato: decisão, contexto, motivo e status. Atualize este arquivo sempre que a
 
 ### D23 · Modo visitante e tela "Entrar como" na demonstração
 **Decisão (Duda, 25/11/2026):** simular a entrada do Conecta Recife como no protótipo do hackathon (pasta conecta-recife-data-remodeling), sem a parte de personalização de serviços.
-- **Modo visitante:** sem login abrem o mapa, o detalhe da unidade, as campanhas (sem `idPessoa`) e o conteúdo educativo. Situação vacinal, registros, lembretes, carteira e ouvidoria continuam só com login.
+- **Modo visitante:** sem login abrem o mapa, o detalhe da unidade, as campanhas (sem `idPessoa`) e o conteúdo educativo. Situação vacinal, registros, lembretes e carteira continuam só com login (a ouvidoria passou a ser aberta pela D27).
 - **"Entrar como":** `GET /v1/demo/pessoas`, só no perfil dev, lista 8 pessoas sintéticas (nome, idade, dependentes e um resumo do caso, sem CPF, CNS nem condição de saúde) com o token de teste de cada uma, para gov.br e para e-mail. Quem aparece fica na configuração do dev (`minha-vacinacao.demo.pessoas`).
 - **No Conecta de verdade** a tela "Entrar como" não existe: a entrada é o login do app (SSO, D15). A tela fica com quem faz o front ([17](17-criterios-de-aceite-front.md) §5.0).
 **Como fica na API:** contrato 0.8.0.
 
 ### D22 · Ouvidoria e carteira em PDF só com login gov.br
-> **Alterada pela D27 (29/11/2026):** a ouvidoria vale para qualquer login. A regra do gov.br continua para a carteira em PDF.
+> **Alterada pela D27 (29/11/2026):** a ouvidoria é aberta a todos, inclusive sem login. A regra do gov.br continua para a carteira em PDF.
 
 **Decisão (Duda, 25/11/2026):** o **canal de ouvidoria** (RF23) e a **carteira de vacinação em PDF** (RF09) entram no piloto. Os dois só ficam disponíveis para quem entrou no Conecta Recife com **login gov.br**. Quem entrou com e-mail comum (ou outra forma) continua vendo a situação vacinal, o mapa, os lembretes e as campanhas, mas não acessa a ouvidoria nem baixa a carteira.
 **Motivo:** a carteira é um documento com dados de saúde, e a ouvidoria envolve uma reclamação contra a unidade; os dois pedem identidade confirmada. O gov.br é a identidade verificada que o Conecta já aceita ([14](14-integracao-conecta-recife.md) §5).
@@ -161,12 +161,11 @@ Formato: decisão, contexto, motivo e status. Atualize este arquivo sempre que a
 - **LGPD/ECA para dependentes:** o vínculo em `pessoa_responsavel` encerra o acesso do responsável automaticamente quando o dependente completa **18 anos** (salvo parentesco `CURADOR`/`TUTOR`). Referência oficial do MS (Caderneta Digital da Criança / Meu SUS Digital): conta `gov.br` **Prata ou Ouro** com 2FA para acesso a dados sensíveis e de dependentes.
 
 ### D27 · Respostas da Duda às dúvidas do front e das regras (29/11/2026)
-- **Dose registrada antes do prazo:** sai a folga de 10% no intervalo (sem fonte oficial); dose tomada depois do intervalo conta sem aviso. A equipe manteve **1 dia de folga**, na idade mínima e no intervalo, também sem fonte oficial **[a confirmar]**. Regra em [16](16-regra-situacao-vacinal.md).
-- **Vacina atrasada** não mostra "próxima data": a dose já pode ser tomada. O mesmo vale para "já pode tomar"; a API não devolve a data nos dois casos.
-- **Dose tomada + pedido para atualizar a caderneta:** a vacina vai para **"Em dia"** e o cartão mantém o pedido. A Duda deixou a escolha com a equipe **[aguarda a designer]**.
-- **Nome da quarta categoria:** **"Próxima"**, no singular, na aba e no resumo.
-- **Ouvidoria:** aparece para quem entrou com gov.br ou com e-mail. A carteira em PDF continua só com gov.br (D22).
-- **"Veja onde tomar essa vacina":** abre o mapa geral, sem filtro, porque o mapa não tem estoque (D10).
-- **"Ver Documentos" (Figma):** o botão se chama "Ver detalhes" e abre o acompanhamento da vacina; não há tela de documentos.
-- **Topo:** na demonstração, o módulo desenha o topo. No app real, provavelmente quem desenha é o Conecta **[a confirmar com a Emprel/COP]**.
-
+- **Dose registrada antes do prazo:** sai a folga de 10% no intervalo; a equipe manteve **1 dia de folga**, na idade mínima e no intervalo, sem fonte oficial. A Duda não sabe qual folga usar **[a confirmar]**. Regra em [16](16-regra-situacao-vacinal.md).
+- **Vacina atrasada** mostra a **data em que a dose era prevista**, em linha própria no cartão e no detalhe. O desenho no Figma ainda vem; a equipe não esperou por ele. "Próxima dose liberada" não aparece quando há dose atrasada ou liberada.
+- **Dose tomada + pedido para atualizar a caderneta:** a vacina vai para **"Em dia"** e o cartão mantém o pedido.
+- **Nome da quarta categoria:** **"Próximas"**, na aba e no resumo.
+- **Ouvidoria:** aberta a todos, com qualquer login ou sem login. A carteira em PDF continua só com gov.br (D22).
+- **"Veja onde tomar essa vacina":** abre o mapa geral, sem filtro, porque ainda não se sabe quais vacinas há em cada posto (D10).
+- **Botões do cartão:** "Ver detalhes" abre a linha do tempo da vacina. "Ver documentos" é o comprovante de vacina, que o sistema ainda não gera: o botão aparece **desativado**.
+- **Topo:** no app real fica o do Conecta; o módulo só o desenha nas telas da demonstração.

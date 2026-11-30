@@ -29,6 +29,7 @@ const vacina = (extra: Partial<VacinaSituacao>): VacinaSituacao => ({
   trilhaDoses: [dose({})],
   dataUltimaDose: null,
   periodicidadeTexto: null,
+  dataPrevistaAtraso: null,
   proximaDataDisponivel: null,
   podeVerOndeTomar: true,
   ...extra,

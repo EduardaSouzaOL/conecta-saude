@@ -13,7 +13,7 @@ const ABAS = [
   { para: '/vacinas', rotulo: 'Vacinas', Icone: IconeVacina, fim: false },
 ];
 
-/** Moldura do app (protótipo): faixa azul no topo, conteúdo e barra inferior arredondada. */
+/** Moldura do app (protótipo): conteúdo e barra inferior arredondada; na demonstração, o topo do Conecta. */
 export function Layout() {
   const { pathname } = useLocation();
   const principal = useRef<HTMLElement>(null);
@@ -23,14 +23,15 @@ export function Layout() {
 
   return (
     <div className="app">
-      <Topo>
-        {modoDemo && (
+      {/* no app real quem desenha o topo é o Conecta (D27); a demonstração o simula */}
+      {modoDemo && (
+        <Topo>
           <Link to="/conecta" className="topo-demo" aria-label="Voltar para a página inicial do Conecta (demonstração)">
             <span>Conecta</span>
             <IconePessoa />
           </Link>
-        )}
-      </Topo>
+        </Topo>
+      )}
       <main ref={principal} className="conteudo" id="conteudo">
         <Outlet />
       </main>

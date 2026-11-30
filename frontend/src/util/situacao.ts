@@ -23,7 +23,7 @@ export const ABAS: Record<StatusAba, { aba: string; resumo: string; cor: string;
     vazio: 'Ainda não há vacinas em dia.',
   },
   PROXIMAS: {
-    aba: 'Próxima', resumo: 'Próxima', cor: 'proxima', slug: 'proximas',
+    aba: 'Próximas', resumo: 'Próximas', cor: 'proxima', slug: 'proximas',
     intro: 'Estas vacinas ainda não estão disponíveis, pela idade ou pelo intervalo entre as doses.',
     vazio: 'Nenhuma vacina prevista para depois.',
   },
@@ -105,16 +105,15 @@ export function fraseDaVacina(v: VacinaSituacao): string {
   const ultima = v.dataUltimaDose ? `Última dose registrada em ${dataBr(v.dataUltimaDose)}.` : '';
   const proxima = v.proximaDataDisponivel ? `Próxima dose liberada no dia ${dataBr(v.proximaDataDisponivel)}.` : '';
   switch (v.statusAba) {
-    case 'ATRASADA':
+    case 'ATRASADA': {
+      // a data prevista tem linha própria no cartão (dataPrevistaAtraso)
+      const frase = 'Esta vacina está atrasada. Procure uma unidade de saúde para colocar em dia.';
+      // vacina periódica não tem trilha de doses: a última dose é o que há para contar
+      return v.trilhaDoses.length > 0 ? frase : `${frase} ${ultima}`.trim();
+    }
     case 'PODE_TOMAR': {
-      const atrasada = v.statusAba === 'ATRASADA';
-      const doses = v.trilhaDoses.filter((d) => d.estado === (atrasada ? 'ATRASADA' : 'DISPONIVEL')).map(explicacaoDose);
-      if (doses.length > 0) return doses.join(' ');
-      // vacina periódica não tem trilha de doses
-      const frase = atrasada
-        ? 'Esta vacina está atrasada. Procure uma unidade de saúde para colocar em dia.'
-        : 'Esta vacina já pode ser tomada.';
-      return `${frase} ${ultima}`.trim();
+      const doses = v.trilhaDoses.filter((d) => d.estado === 'DISPONIVEL').map(explicacaoDose);
+      return doses.length > 0 ? doses.join(' ') : `Esta vacina já pode ser tomada. ${ultima}`.trim();
     }
     case 'EM_DIA': {
       const situacao =

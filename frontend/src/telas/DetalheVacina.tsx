@@ -3,6 +3,7 @@ import { useDetalheVacina, useEu, useUnidades } from '../api/consultas';
 import type { DoseNaTrilha } from '../api/tipos';
 import { Avisos } from '../componentes/Avisos';
 import { DISPONIBILIDADE, linkRota } from '../componentes/CartaoUnidade';
+import { DataPrevista } from '../componentes/DataPrevista';
 import { Carregando, Erro } from '../componentes/Estado';
 import { IconeCheck, IconeMapa, IconeRelogio, IconeRota } from '../componentes/Icones';
 import { Cabecalho } from '../componentes/Layout';
@@ -73,6 +74,7 @@ export function DetalheVacina() {
             {v.dataUltimaDose && ` · Última dose registrada em ${dataBr(v.dataUltimaDose)}`}
           </p>
         )}
+        <DataPrevista data={v.dataPrevistaAtraso} />
         {v.proximaDataDisponivel && <p className="intro">Próxima dose liberada no dia {dataBr(v.proximaDataDisponivel)}.</p>}
         <h2 className="titulo-protocolo">Protocolo</h2>
         <ol className="linha-tempo">

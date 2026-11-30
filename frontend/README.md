@@ -63,14 +63,14 @@ npm run e2e             # Playwright em tela de Pixel 7 e iPhone 13 + axe (WCAG 
 | `#/entrar` | Entrada da demonstração: escolher a pessoa |
 | `#/conecta` | Simulação da home do Conecta com "Acompanhe suas vacinações" |
 | `#/` | Início: carteira, painel-resumo, Minha Vacinação em abas, postos próximos, campanhas |
-| `#/vacinas?aba=atrasadas` | Minha vacinação, com as abas Atrasada, Já posso tomar, Em dia e Próxima |
+| `#/vacinas?aba=atrasadas` | Minha vacinação, com as abas Atrasada, Já posso tomar, Em dia e Próximas |
 | `#/vacinas/:idPessoa/:idVacina?dose=:idDose` | Detalhe da vacina: linha do tempo, registros e onde tomar |
 | `#/historico` | Histórico de vacinas (RF04) |
 | `#/mapa?vacina=:id` | Onde vacinar: mapa, filtro por vacina, "perto de mim" |
 | `#/unidades/:id` | Unidade: endereço, telefone, vacinas disponíveis, caminho |
 | `#/lembretes` | Lembretes no app (D20) |
 | `#/atualizar-caderneta` | Como atualizar a caderneta (RF08) |
-| `#/ouvidoria` | Canais da ouvidoria (RF23, qualquer login, D27) |
+| `#/ouvidoria` | Canais da ouvidoria (RF23, aberta a todos, D27) |
 
 ## Regras que o front segue
 
@@ -87,5 +87,5 @@ npm run e2e             # Playwright em tela de Pixel 7 e iPhone 13 + axe (WCAG 
 ## Fora do escopo do MVP
 
 - **Onde vacinar filtrado por vacina (SCR-07 do documento de design):** fora do escopo. Os botões
-  "Veja onde tomar essa vacina" (desabilitado em Próxima) e "Onde vacinar" abrem o mapa geral, estático, com todas as unidades
+  "Veja onde tomar essa vacina" (desabilitado em Próximas) e "Onde vacinar" abrem o mapa geral, estático, com todas as unidades
   (vacina é porta aberta, RF12). Não há estoque em tempo real para filtrar postos por vacina.

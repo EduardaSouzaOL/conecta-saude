@@ -29,6 +29,8 @@ test('fluxo completo navegando só por toques', async ({ page }) => {
   await acessivel(page);
   await page.getByRole('link', { name: 'Vacinação' }).click();
   await expect(page.getByText('Matheus Rocha Vasconcelos')).toBeVisible();
+  // a demonstração simula o topo do Conecta
+  await expect(page.getByRole('img', { name: 'Conecta Recife' })).toBeVisible();
   await semRolagemLateral(page);
   await acessivel(page);
 
@@ -77,7 +79,7 @@ test('fluxo completo navegando só por toques', async ({ page }) => {
   await page.getByRole('link', { name: 'Ver a dose' }).first().click();
   await expect(page.getByText('Protocolo')).toBeVisible();
 
-  // Carteira em PDF (login gov.br) e ouvidoria (qualquer login)
+  // Carteira em PDF (login gov.br) e ouvidoria (aberta a todos)
   await page.getByRole('link', { name: 'Início' }).click();
   const baixando = page.waitForEvent('download');
   await page.getByRole('button', { name: /Baixar carteira em PDF/ }).click();

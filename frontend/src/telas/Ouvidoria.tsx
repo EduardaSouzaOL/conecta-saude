@@ -5,7 +5,7 @@ import { Cabecalho } from '../componentes/Layout';
 
 const digitos = (numero: string) => numero.replace(/\D/g, '');
 
-/** Ouvidoria (RF23, D27): para qualquer forma de login. Textos e números vêm da API. */
+/** Ouvidoria (RF23, D27): aberta a todos. Textos e números vêm da API. */
 export function Ouvidoria() {
   const ouvidoria = useOuvidoria();
 

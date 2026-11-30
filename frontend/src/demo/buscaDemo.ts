@@ -38,7 +38,8 @@ export async function buscaDemo(req: Request): Promise<Response> {
   await espera(120);
   const url = new URL(req.url);
   const caminho = url.pathname.replace(/^.*?(\/v1\/)/, '/v1/');
-  if (caminho === '/v1/demo/pessoas') return json(respostas[caminho]);
+  // sem login, como na API
+  if (caminho === '/v1/demo/pessoas' || caminho === '/v1/ouvidoria') return json(respostas[caminho]);
 
   const m = /^Bearer dev-pessoa-(\d+)(-email)?$/.exec(req.headers.get('Authorization') ?? '');
   if (!m) return json({ title: 'Não autenticado', status: 401 }, 401);

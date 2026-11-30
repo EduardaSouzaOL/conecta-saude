@@ -2,6 +2,12 @@
 
 Histórico de versões de [`contrato/openapi.yaml`](../contrato/openapi.yaml). Mudança que quebra compatibilidade sobe a versão em `info.version` e é descrita aqui. Quem mantém: agente `contrato-api` ([15](15-proposta-agentes-implementacao.md), seção 2).
 
+## 0.12.0 · 29/11/2026 · data prevista, ouvidoria aberta (D27)
+
+- Novo campo `dataPrevistaAtraso` em cada vacina e no detalhe da vacina: a `dataRecomendada` da dose atrasada mais antiga; `null` sem dose atrasada.
+- `GET /v1/ouvidoria` responde também sem token (modo visitante).
+- O front precisa regerar os tipos.
+
 ## 0.11.0 · 29/11/2026 · respostas da Duda: tolerância, abas e ouvidoria (D27)
 
 **Mudança que quebra compatibilidade.**
