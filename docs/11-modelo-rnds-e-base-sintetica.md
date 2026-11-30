@@ -146,10 +146,11 @@ As unidades são **reais**: as 130 linhas de [Unidades de Vacinação](https://d
 
 O que **não** é real, e só existe na base sintética (V4, perfis `dev` e `test`):
 
-- a **disponibilidade das vacinas por unidade** é sorteada, porque a base aberta não a traz. Cada linha leva a observação "Disponibilidade simulada, só para demonstração.", que a API entrega em `observacaoDisponibilidade` e `observacao`. A BCG fica disponível só em uma "sala de referência" escolhida para a demonstração (e na maternidade);
 - a participação das unidades nas **campanhas**;
 - a **Maternidade Fictícia Recife** (a base aberta não tem maternidade), onde ficam as doses ao nascer;
 - as doses aplicadas nas unidades: pessoas e registros continuam sintéticos.
+
+A **disponibilidade das vacinas por unidade** não existe na base (`unidade_vacina` fica vazia, D28): a base aberta não a traz.
 
 ## Exemplo de consulta: cartão de uma pessoa
 

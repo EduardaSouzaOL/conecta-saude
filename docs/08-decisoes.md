@@ -29,6 +29,7 @@ Formato: decisão, contexto, motivo e status. Atualize este arquivo sempre que a
 | D23 | **Modo visitante e tela "Entrar como" na demonstração**: mapa, unidades, campanhas e conteúdo educativo abrem sem login; o resto pede login. Na demonstração, a entrada é uma lista de pessoas fictícias, como no protótipo do Conecta | ✅ Decidido (Duda) | 25/11/2026 |
 | D24 | **Contrato `v0.9.0` (visão por vacina + `SCR-06`), regras `IN-2026` (dT 10 anos periódica, Hepatite B ≥ 7 anos nunca atrasada, Influenza fora da situação vacinal) e corte LGPD aos 18 anos para dependentes** | ✅ Decidido | 25/11/2026 |
 | D27 | **Respostas da Duda às dúvidas do front (29/11/2026):** 1 dia de folga para dose antecipada, "Em dia" para vacina iniciada com pedido de atualização, data prevista na atrasada, aba "Próximas", ouvidoria aberta a todos, "Ver documentos" ainda sem ação e topo do Conecta | ✅ Decidido (folga a confirmar) | 29/11/2026 |
+| D28 | **Ajustes para a demonstração:** "Ver documentos" baixa o comprovante em PDF (só gov.br), o estoque por unidade sai da tela e da base sintética, o mapa mostra todos os postos sem agrupar e o prazo de aparecimento da dose vem só da API | ✅ Decidido pela equipe | 29/11/2026 |
 
 ## Detalhes
 
@@ -167,5 +168,11 @@ Formato: decisão, contexto, motivo e status. Atualize este arquivo sempre que a
 - **Nome da quarta categoria:** **"Próximas"**, na aba e no resumo.
 - **Ouvidoria:** aberta a todos, com qualquer login ou sem login. A carteira em PDF continua só com gov.br (D22).
 - **"Veja onde tomar essa vacina":** abre o mapa geral, sem filtro, porque ainda não se sabe quais vacinas há em cada posto (D10).
-- **Botões do cartão:** "Ver detalhes" abre a linha do tempo da vacina. "Ver documentos" é o comprovante de vacina, que o sistema ainda não gera: o botão aparece **desativado**.
+- **Botões do cartão:** "Ver detalhes" abre a linha do tempo da vacina. "Ver documentos" é o comprovante de vacina, que o sistema ainda não gera: o botão aparece **desativado** (alterado pela D28).
 - **Topo:** no app real fica o do Conecta; o módulo só o desenha nas telas da demonstração.
+
+### D28 · Ajustes para a demonstração (29/11/2026)
+- **Comprovante de vacina** (substitui o botão desativado da D27): `GET /v1/pessoas/{idPessoa}/vacinas/{idVacina}/comprovante.pdf` gera na hora um PDF com as doses registradas daquela vacina. Mesma regra da carteira: **só gov.br** (D22), sem CPF, CNS ou CID, nada guardado. O botão "Ver documentos" fica desativado em vacina sem dose registrada (`temComprovante: false`); quem entrou com e-mail vê o pedido para entrar com a conta gov.br.
+- **Estoque por unidade:** não aparece no app e a base sintética não o sorteia mais, porque as unidades são reais e não há fonte de estoque (D10). A API mantém os campos de disponibilidade, que respondem `SEM_INFORMACAO` ou lista vazia até existir dado real. Sai o filtro por vacina do mapa.
+- **Mapa:** mostra **todos** os postos, **sem agrupar** (agrupar esconde unidades). De longe são pontos, de perto viram pinos, e o posto escolhido fica em destaque, com o cartão logo abaixo do mapa. Com a localização, o mapa enquadra a pessoa e as 5 unidades mais próximas.
+- **Prazo para a dose aparecer:** a tela "Atualizar a caderneta" mostra o texto do aviso `ATRASO_REGISTRO` da API, sem número próprio.

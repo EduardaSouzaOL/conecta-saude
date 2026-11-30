@@ -2,6 +2,13 @@
 
 Histórico de versões de [`contrato/openapi.yaml`](../contrato/openapi.yaml). Mudança que quebra compatibilidade sobe a versão em `info.version` e é descrita aqui. Quem mantém: agente `contrato-api` ([15](15-proposta-agentes-implementacao.md), seção 2).
 
+## 0.13.0 · 29/11/2026 · comprovante por vacina e fim do estoque simulado (D28)
+
+- Novo `GET /v1/pessoas/{idPessoa}/vacinas/{idVacina}/comprovante.pdf` (`baixarComprovanteVacina`), só com login gov.br.
+- Novo campo `temComprovante` em cada vacina da situação vacinal.
+- A base sintética deixa de sortear estoque: `disponibilidadeVacina` vem `SEM_INFORMACAO` e `vacinas` da unidade vem vazia até a Prefeitura informar. Os campos continuam na API.
+- Recriar bancos de desenvolvimento (V4 mudou) e regerar os tipos do front.
+
 ## 0.12.0 · 29/11/2026 · data prevista, ouvidoria aberta (D27)
 
 - Novo campo `dataPrevistaAtraso` em cada vacina e no detalhe da vacina: a `dataRecomendada` da dose atrasada mais antiga; `null` sem dose atrasada.

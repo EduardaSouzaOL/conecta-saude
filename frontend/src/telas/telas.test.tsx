@@ -1,7 +1,7 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import dados from '../demo/dados.json';
-import type { DetalheUnidade, ListaLembretes, ListaPessoasDemo, Ouvidoria, SituacaoVacinal } from '../api/tipos';
+import type { ListaLembretes, ListaUnidades, ListaPessoasDemo, Ouvidoria, SituacaoVacinal } from '../api/tipos';
 import { renderizar } from '../teste/renderizar';
 import { dataBr } from '../util/datas';
 
@@ -83,14 +83,38 @@ describe('Minha vacinação', () => {
     expect(screen.getByRole('tab', { name: 'Próximas' })).toBeInTheDocument();
   });
 
-  it('vacina atrasada mostra a data prevista em linha própria e "Ver documentos" ainda sem ação', async () => {
+  it('vacina atrasada mostra a data prevista em linha própria', async () => {
     renderizar('/vacinas?aba=atrasadas');
     await userEvent.click(await screen.findByRole('radio', { name: /Ana/ }));
     const v = situacao(116).vacinas.find((x) => x.statusAba === 'ATRASADA' && x.trilhaDoses.length > 0)!;
     const cartao = (await screen.findByRole('heading', { level: 3, name: v.vacina.nome })).closest('article')!;
     expect(within(cartao).getByText(`Prevista para ${dataBr(v.dataPrevistaAtraso!)}`)).toBeInTheDocument();
-    expect(within(cartao).getByRole('button', { name: 'Ver documentos' })).toBeDisabled();
     expect(within(cartao).getByRole('link', { name: 'Ver detalhes' })).toBeInTheDocument();
+  });
+
+  it('"Ver documentos" baixa o comprovante só de quem tem dose registrada', async () => {
+    const criar = vi.fn<(arquivo: Blob) => string>(() => 'blob:comprovante');
+    Object.assign(URL, { createObjectURL: criar, revokeObjectURL: vi.fn() });
+    const clique = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
+    renderizar('/vacinas?aba=atrasadas');
+    await userEvent.click(await screen.findByRole('radio', { name: /Ana/ }));
+    const atrasadas = situacao(116).vacinas.filter((v) => v.statusAba === 'ATRASADA');
+    const com = atrasadas.find((v) => v.temComprovante)!;
+    const cartao = async (nome: string) => (await screen.findByRole('heading', { level: 3, name: nome })).closest('article')!;
+    await userEvent.click(within(await cartao(com.vacina.nome)).getByRole('button', { name: 'Ver documentos' }));
+    await waitFor(() => expect(clique).toHaveBeenCalled());
+    expect(await criar.mock.calls[0]![0].text()).toMatch(/^%PDF/);
+    clique.mockRestore();
+    await userEvent.click(screen.getByRole('tab', { name: 'Próximas' }));
+    const sem = situacao(116).vacinas.find((v) => v.statusAba === 'PROXIMAS' && !v.temComprovante)!;
+    expect(within(await cartao(sem.vacina.nome)).getByRole('button', { name: 'Ver documentos' })).toBeDisabled();
+  });
+
+  it('com e-mail, o comprovante pede a conta gov.br', async () => {
+    renderizar('/vacinas?aba=atrasadas', 'dev-pessoa-115-email');
+    await userEvent.click(await screen.findByRole('radio', { name: /Ana/ }));
+    expect((await screen.findAllByText(/ver o comprovante, entre com a sua conta gov.br/)).length).toBeGreaterThan(0);
+    expect(screen.queryByRole('button', { name: 'Ver documentos' })).toBeNull();
   });
 
   it('vacina que ainda não pode ser tomada tem o botão do mapa desabilitado', async () => {
@@ -116,8 +140,6 @@ describe('Detalhe da vacina', () => {
     expect(screen.getByText('Protocolo')).toBeInTheDocument();
     expect(screen.getAllByText(/ - Atrasad/).length).toBeGreaterThan(0);
     expect(screen.getByText(/^Prevista para \d{2}\/\d{2}\/\d{4}$/)).toBeInTheDocument();
-    // a unidade sugerida leva a ressalva da disponibilidade
-    expect(await screen.findByText('Disponibilidade simulada, só para demonstração.')).toBeInTheDocument();
   });
 
   it('vacina que já pode ser tomada não mostra data de próxima dose', async () => {
@@ -133,20 +155,36 @@ describe('Detalhe da vacina', () => {
   });
 });
 
-describe('Disponibilidade simulada', () => {
-  it('aparece na unidade, com o texto da API', async () => {
-    const unidade = respostas['/v1/unidades/1'] as DetalheUnidade;
-    renderizar('/unidades/1');
-    expect(await screen.findByText(unidade.vacinas[0]!.observacao!)).toBeInTheDocument();
+describe('Postos sem estoque (D28)', () => {
+  const ESTOQUE = /Disponibilidade|Em falta|Sem a vacina|Vacinas nesta unidade|Sem informação/;
+
+  it.each(['/mapa', '/mapa?vacina=4'])('%s mostra todos os postos, sem filtro nem estoque', async (rota) => {
+    const { container } = renderizar(rota);
+    const { unidades } = respostas['/v1/unidades'] as ListaUnidades;
+    expect(await screen.findByText(`${unidades.length} postos`)).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: 'Onde vacinar' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Filtrar/ })).toBeNull();
+    expect(container.textContent).not.toMatch(ESTOQUE);
   });
 
-  it('aparece no mapa só quando há vacina filtrada', async () => {
-    const { unmount } = renderizar('/mapa?vacina=4');
-    expect(await screen.findByText('Disponibilidade simulada, só para demonstração.')).toBeInTheDocument();
-    unmount();
-    renderizar('/mapa');
-    await screen.findByText(/Vacina é porta aberta/);
-    expect(screen.queryByText('Disponibilidade simulada, só para demonstração.')).toBeNull();
+  it('a unidade e o detalhe da vacina não falam de estoque', async () => {
+    const unidade = renderizar('/unidades/9');
+    expect(await screen.findByRole('link', { name: /Ver o caminho/ })).toBeInTheDocument();
+    expect(unidade.container.textContent).not.toMatch(ESTOQUE);
+    unidade.unmount();
+    const v = situacao(116).vacinas.find((x) => x.statusAba === 'ATRASADA')!;
+    const detalhe = renderizar(`/vacinas/116/${v.vacina.id}`);
+    expect(await screen.findByRole('link', { name: 'Veja onde tomar essa vacina' })).toHaveAttribute('href', '/mapa');
+    expect(detalhe.container.textContent).not.toMatch(ESTOQUE);
+  });
+});
+
+describe('Atualizar a caderneta', () => {
+  it('usa o prazo que a API informa, sem outro número na tela', async () => {
+    const { container } = renderizar('/atualizar-caderneta');
+    const aviso = situacao(115).avisos.find((a) => a.codigo === 'ATRASO_REGISTRO')!;
+    expect(await screen.findByText(aviso.mensagem)).toBeInTheDocument();
+    expect(container.textContent).not.toContain('14 dias');
   });
 });
 
@@ -236,6 +274,7 @@ describe('Entrada da demonstração', () => {
     await userEvent.click(await screen.findByRole('radio', { name: 'E-mail' }));
     await userEvent.click(screen.getByRole('button', { name: 'Fazer Login' }));
     await userEvent.click(await screen.findByRole('link', { name: 'Vacinação' }));
-    expect(await screen.findByText(/entre com a sua conta gov.br/)).toBeInTheDocument();
+    expect(await screen.findByText(/Para baixar a carteira em PDF, entre com a sua conta gov.br/)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Baixar carteira em PDF/ })).not.toBeInTheDocument();
   });
 });

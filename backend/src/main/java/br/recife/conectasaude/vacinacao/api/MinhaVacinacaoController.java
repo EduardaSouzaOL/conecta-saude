@@ -53,12 +53,26 @@ public class MinhaVacinacaoController {
     public ResponseEntity<byte[]> carteiraPdf(@PathVariable int idPessoa) {
         acesso.exigirLoginGovBr();
         acesso.exigirAcesso(idPessoa);
+        return pdf("carteira-vacinacao-" + idPessoa + ".pdf", carteira.gerar(idPessoa));
+    }
+
+    /** Comprovante de uma vacina (D28): as mesmas travas da carteira em PDF. */
+    @GetMapping(value = "/pessoas/{idPessoa}/vacinas/{idVacina}/comprovante.pdf",
+            produces = MediaType.APPLICATION_PDF_VALUE)
+    public ResponseEntity<byte[]> comprovantePdf(@PathVariable int idPessoa, @PathVariable int idVacina) {
+        acesso.exigirLoginGovBr();
+        acesso.exigirAcesso(idPessoa);
+        return pdf("comprovante-vacina-" + idPessoa + "-" + idVacina + ".pdf",
+                carteira.comprovante(idPessoa, idVacina));
+    }
+
+    private static ResponseEntity<byte[]> pdf(String arquivo, byte[] conteudo) {
         return ResponseEntity.ok()
                 .contentType(MediaType.APPLICATION_PDF)
-                .header(HttpHeaders.CONTENT_DISPOSITION, ContentDisposition.attachment()
-                        .filename("carteira-vacinacao-" + idPessoa + ".pdf").build().toString())
+                .header(HttpHeaders.CONTENT_DISPOSITION,
+                        ContentDisposition.attachment().filename(arquivo).build().toString())
                 .cacheControl(CacheControl.noStore())
-                .body(carteira.gerar(idPessoa));
+                .body(conteudo);
     }
 
     /** Canais da ouvidoria (RF23): abertos a todos, inclusive sem login (D27). */

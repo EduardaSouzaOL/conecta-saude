@@ -93,5 +93,5 @@ Fontes: minimundo, plano de trabalho e feedback da SESAU na reunião de 04/11/20
 1. Home do Conecta Recife → card de vacinação → **"ver mais"**
 2. **Minha vacinação**: painel-resumo + lista por situação
 3. Detalhe da vacina/dose
-4. **Mapa** filtrado pela vacina (usa o mapa já existente no Conecta)
+4. **Mapa** com todos os postos (D28; usa o mapa já existente no Conecta)
 5. Detalhe da unidade

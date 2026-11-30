@@ -27,11 +27,12 @@
 | `/v1/pessoas/{idPessoa}/doses/{idDose}` | Detalhe de uma dose | Detalhe da dose |
 | `/v1/eu/lembretes` | Lembretes da pessoa logada e dos dependentes | Sino |
 | `/v1/pessoas/{idPessoa}/lembretes` | Lembretes de uma pessoa | Sino filtrado (opcional) |
-| `/v1/unidades?vacina=&lat=&lng=` | Unidades no mapa, com distância e disponibilidade da vacina | Mapa |
+| `/v1/unidades?lat=&lng=` | Unidades no mapa, com distância | Mapa |
 | `/v1/unidades/{idUnidade}` | Detalhe da unidade | Detalhe da unidade |
 | `/v1/campanhas?vigentes=true&idPessoa=` | Campanhas e se a pessoa é elegível | Campanhas |
 | `/v1/vacinas` | Catálogo de vacinas e doenças | Conteúdo educativo |
 | `/v1/pessoas/{idPessoa}/carteira.pdf` | Carteira de vacinação em PDF (`application/pdf`), **só com login gov.br** (D22) | Botão "Baixar carteira" |
+| `/v1/pessoas/{idPessoa}/vacinas/{idVacina}/comprovante.pdf` | Comprovante em PDF das doses daquela vacina, **só com login gov.br** (D28) | Botão "Ver documentos" |
 | `/v1/ouvidoria` | Texto e canais da ouvidoria, aberta a todos (D27) | Ouvidoria |
 
 Erros vêm em Problem Details (`application/problem+json`, campos `type`, `title`, `status`, `detail`). O `403` de quem não entrou com gov.br tem `type` = `/problemas/login-gov-br-necessario`; os outros `403` (sem acesso à pessoa) têm `type` = `about:blank`.
@@ -40,8 +41,8 @@ Erros vêm em Problem Details (`application/problem+json`, campos `type`, `title
 
 | `situacao` | Rótulo sugerido (RNF01, RN03) | Observação |
 |---|---|---|
-| `ATRASADA` | "Atrasada" / "Hora de tomar" | Leva ao mapa filtrado pela vacina |
-| `PODE_TOMAR` | "Já pode tomar" | Leva ao mapa filtrado pela vacina |
+| `ATRASADA` | "Atrasada" / "Hora de tomar" | Leva ao mapa geral (D27) |
+| `PODE_TOMAR` | "Já pode tomar" | Leva ao mapa geral (D27) |
 | `EM_DIA` | "Tomada" / "Em dia" | Mostra a data do `registro`; se `registro.transcricao`, indicar "transcrita do cartão" |
 | `AINDA_NAO_DISPONIVEL` | "Ainda não disponível para você" | Mostra `dataDisponivel` ("a partir de dd/mm/aaaa"); se `dataDisponivel` é `null`, falta a dose anterior |
 
@@ -117,14 +118,15 @@ Mapa: `avisoPortaAberta` = "Vacina é porta aberta: você pode se vacinar em qua
 ### 5.5 Mapa (`/v1/unidades`)
 - [ ] Mostra as unidades no mapa e em lista, ordenadas por `distanciaMetros` quando houver localização.
 - [ ] Pede a localização do aparelho; se negar, permite buscar por endereço ou mostra a lista sem distância (não envia `lat`/`lng` um sem o outro).
-- [ ] Filtro por vacina (`vacina`), vindo da dose ou escolhido pela pessoa; mostra `disponibilidadeVacina` em texto (`SEM_INFORMACAO` = "sem informação").
+- [ ] Mostra todas as unidades, sem filtro por vacina e sem disponibilidade (D28).
+- [ ] Não agrupa os pinos: de longe são pontos, de perto pinos; o posto escolhido fica em destaque, com o cartão logo abaixo (D28).
 - [ ] Sempre mostra `avisoPortaAberta` (RF12).
 - [ ] Unidades com `latitude`/`longitude` `null` só aparecem na lista.
 - [ ] Biblioteca de mapa: sugestão Leaflet; usar o mapa nativo do Conecta dentro da webview: **[pendente]** (Emprel). Visual: **[aguarda Figma]**.
 
 ### 5.6 Detalhe da unidade (`/v1/unidades/{id}`)
 - [ ] Nome, tipo, endereço, distrito sanitário, telefone (com ação de ligar), se tem sala de vacina (RF11).
-- [ ] Lista de vacinas da unidade com disponibilidade e data de atualização.
+- [ ] Não mostra estoque nem lista de vacinas da unidade (D28).
 - [ ] Mostra `horarioFuncionamento` como veio (ex.: "Segunda à sexta das 08:00 às 17:00"). Se vier `null`, mostrar "horário não informado".
 - [ ] Ação "Como chegar" (abre o app de mapas do aparelho). **[aguarda Figma]**
 - [ ] Mostra `avisoPortaAberta`.
@@ -154,6 +156,11 @@ Mapa: `avisoPortaAberta` = "Vacina é porta aberta: você pode se vacinar em qua
 - [ ] Junto do botão, o texto: "Este documento não substitui o documento oficial do Ministério da Saúde (Meu SUS Digital)." (o mesmo que vai dentro do PDF).
 - [ ] **Segunda opção, "Baixar no Meu SUS Digital"** (D22, complemento): ao lado do botão da nossa carteira, uma ação que abre o Meu SUS Digital, onde a pessoa baixa o documento oficial do Ministério. Aparece nas mesmas condições do botão da carteira (`recursos.carteiraPdf` `true`). A nossa carteira **não muda** por causa dessa opção. Abre fora do Conecta (app ou site do Meu SUS Digital); o endereço e se abre o app instalado ou a loja: **[pendente]** (Emprel/SESAU). O front não envia nenhum dado para o Meu SUS Digital.
 
+**"Ver documentos" (D28):**
+- [ ] Com `recursos.carteiraPdf` `true` e `temComprovante` `true`, baixa o comprovante (`comprovante-vacina-{idPessoa}-{idVacina}.pdf`), com as mesmas regras de download da carteira.
+- [ ] Com `temComprovante` `false`, o botão fica desativado.
+- [ ] Com `recursos.carteiraPdf` `false`, no lugar do botão: "Para ver o comprovante, entre com a sua conta gov.br."
+
 ### 5.11 Ouvidoria (`/v1/ouvidoria`, RF23, D27)
 - [ ] Aparece para todos, com qualquer login ou sem login (D27). Onde fica a entrada (menu, fim da tela de situação, detalhe da dose com `ATUALIZAR_CADERNETA`): **[aguarda Figma]**.
 - [ ] Mostra `orientacao`, cada canal de `canais` (`nome`, `descricao`) e os `avisos`, com o texto **como veio**.
@@ -163,5 +170,5 @@ Mapa: `avisoPortaAberta` = "Vacina é porta aberta: você pode se vacinar em qua
 ## 6. Fora do piloto ou em aberto
 
 - A carteira em PDF entrou no piloto **só para login gov.br** (D22, 25/11/2026); a ouvidoria é aberta a todos (D27). Em aberto: nível de conta gov.br exigido, como o token do Conecta informa o método de login (Emprel) e alinhamento da carteira com o Meu SUS Digital.
-- Estoque por unidade (RF14): fora do MVP (D10); só a disponibilidade que a API manda.
+- Estoque por unidade (RF14): fora do MVP (D10) e fora da tela (D28).
 - Regras ainda a confirmar com a SESAU (influenza anual, idades máximas, folga de "atrasada"): ver o fim do [16](16-regra-situacao-vacinal.md). Não mudam o front, só o que a API devolve.

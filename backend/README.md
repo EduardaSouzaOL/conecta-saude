@@ -36,6 +36,8 @@ curl -H "Authorization: Bearer dev-pessoa-4-email" http://localhost:8080/v1/eu  
 
 **Carteira em PDF (D22) e ouvidoria (D27):** `GET /v1/pessoas/{idPessoa}/carteira.pdf` (`servico.CarteiraPdfService`, PDFBox) e `GET /v1/ouvidoria` (`servico.OuvidoriaService`) são os dois recursos de RF09 e RF23. A ouvidoria é aberta a todos, inclusive sem login. O PDF só responde para login gov.br; com e-mail, 403 `/problemas/login-gov-br-necessario` (`ControleDeAcesso.exigirLoginGovBr`). O PDF é gerado na hora, sem CPF, CNS, CID ou dado do profissional, e não é guardado. O SSO real precisa informar o método de login em `seguranca.ValidadorToken`.
 
+**Comprovante por vacina (D28):** `GET /v1/pessoas/{idPessoa}/vacinas/{idVacina}/comprovante.pdf` usa o mesmo serviço e a mesma regra da carteira, só com as doses registradas daquela vacina; sem dose, 404. `temComprovante` na situação vacinal diz quando há o que baixar. O desenho dos dois PDFs fica em `servico.FolhaPdf`; as marcas do topo vêm de `frontend/src/assets`, copiadas no build (`pom.xml`).
+
 No perfil `dev`, o "hoje" fica fixo em **24/11/2026** (`minha-vacinacao.data-referencia`), a mesma data da base sintética e dos exemplos do contrato.
 
 **CORS:** só as origens em `minha-vacinacao.cors.origens-permitidas` são liberadas (nenhuma por padrão; no `dev`, o Vite em `localhost:5173`). O preflight `OPTIONS` passa sem token.

@@ -115,9 +115,8 @@ class RepositoriosTest extends BancoDeTeste {
         assertThat(unidades.findByPossuiSalaVacinaTrueOrderById()).hasSize(131); // 130 reais + a maternidade fictícia
         assertThat(unidades.findByCnes("3569349")).get().extracting(UnidadeSaude::getNome)
                 .isEqualTo("USF Água Viva");
-        assertThat(unidadeVacinas.findByIdUnidadeOrderByIdVacina(8))
-                .filteredOn(uv -> uv.getIdVacina() == 4).singleElement()
-                .extracting(UnidadeVacina::getDisponibilidade).isEqualTo("INDISPONIVEL");
+        // a base não inventa estoque (D28)
+        assertThat(unidadeVacinas.findByIdUnidadeOrderByIdVacina(8)).isEmpty();
         assertThat(campanhas.buscarVigentes(LocalDate.of(2026, 11, 24)))
                 .extracting(Campanha::getNome).containsExactly("Multivacinação 2026");
         // Multivacinação é seletiva ([MS-MULTI-2026]); a influenza anual não.

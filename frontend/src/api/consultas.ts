@@ -1,4 +1,4 @@
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { api, exigir } from './cliente';
 
 export function useEu() {
@@ -43,13 +43,20 @@ export function useOuvidoria() {
   return useQuery({ queryKey: ['ouvidoria'], queryFn: () => exigir(api.GET('/v1/ouvidoria')) });
 }
 
-/** Carteira em PDF (só com login gov.br): gerada na hora, não fica guardada (RNF04). */
-export function useCarteiraPdf() {
-  return useMutation({
-    mutationFn: (idPessoa: number) =>
-      exigir(api.GET('/v1/pessoas/{idPessoa}/carteira.pdf', { params: { path: { idPessoa } }, parseAs: 'blob' })),
-  });
-}
+// PDFs gerados na hora, só com login gov.br; não ficam guardados (RNF04).
+// o tipo gerado descreve o corpo binário como texto; com parseAs 'blob' chega um Blob
+const exigirPdf = async (chamada: Parameters<typeof exigir>[0]) => (await exigir(chamada)) as unknown as Blob;
+
+export const buscarCarteiraPdf = (idPessoa: number) =>
+  exigirPdf(api.GET('/v1/pessoas/{idPessoa}/carteira.pdf', { params: { path: { idPessoa } }, parseAs: 'blob' }));
+
+export const buscarComprovantePdf = (idPessoa: number, idVacina: number) =>
+  exigirPdf(
+    api.GET('/v1/pessoas/{idPessoa}/vacinas/{idVacina}/comprovante.pdf', {
+      params: { path: { idPessoa, idVacina } },
+      parseAs: 'blob',
+    }),
+  );
 
 export function useCampanhas(idPessoa: number | undefined) {
   return useQuery({
@@ -59,20 +66,17 @@ export function useCampanhas(idPessoa: number | undefined) {
   });
 }
 
-export function useVacinas() {
-  return useQuery({ queryKey: ['vacinas'], staleTime: Infinity, queryFn: () => exigir(api.GET('/v1/vacinas')) });
-}
-
 export interface Ponto {
   lat: number;
   lng: number;
 }
 
-export function useUnidades(vacina: number | undefined, ponto: Ponto | null) {
+export function useUnidades(ponto: Ponto | null) {
   return useQuery({
-    queryKey: ['unidades', vacina, ponto?.lat, ponto?.lng],
-    queryFn: () =>
-      exigir(api.GET('/v1/unidades', { params: { query: { vacina, lat: ponto?.lat, lng: ponto?.lng } } })),
+    queryKey: ['unidades', ponto?.lat, ponto?.lng],
+    queryFn: () => exigir(api.GET('/v1/unidades', { params: { query: { lat: ponto?.lat, lng: ponto?.lng } } })),
+    // com a localização, a lista anterior fica na tela até a nova chegar, e o mapa não é recriado
+    placeholderData: keepPreviousData,
   });
 }
 

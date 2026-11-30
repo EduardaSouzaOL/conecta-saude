@@ -89,7 +89,8 @@ public final class Respostas {
             String periodicidadeTexto,
             LocalDate dataPrevistaAtraso,
             LocalDate proximaDataDisponivel,
-            boolean podeVerOndeTomar) {}
+            boolean podeVerOndeTomar,
+            boolean temComprovante) {}
 
     public record ResumoVacinas(int atrasadas, int podeTomar, int emDia, int proximas) {}
 

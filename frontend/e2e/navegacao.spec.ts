@@ -116,6 +116,37 @@ test('o foco do teclado aparece em branco sobre o cartão azul da carteira', asy
   await expect(botao).toHaveCSS('outline-color', 'rgb(255, 255, 255)');
 });
 
+test('o mapa mostra todos os postos como pontos e o toque destaca o posto sem perder o zoom', async ({ page }) => {
+  await page.goto('./#/entrar');
+  await page.getByRole('button', { name: 'Fazer Login' }).click();
+  await expect(page.getByText(/^Olá,/)).toBeVisible();
+  await page.evaluate(() => { location.hash = '/mapa'; });
+  const mapa = page.getByRole('region', { name: 'Mapa das unidades de saúde' });
+  await expect(mapa.locator('.leaflet-marker-icon')).toHaveCount(131);
+  await expect(mapa.locator('.pino-ponto').first()).toBeAttached();
+  const antes = await mapa.locator('.pino-ponto').count();
+  // seleciona pelo teclado: no zoom da cidade os pontos ficam muito juntos para um clique certeiro
+  await mapa.locator('.leaflet-marker-icon').first().focus();
+  await page.keyboard.press('Enter');
+  await expect(page.getByText('Posto selecionado')).toBeVisible();
+  await expect(mapa.locator('.pino-gota')).toHaveCount(1);
+  await expect(mapa.locator('.pino-ponto')).toHaveCount(antes - 1);
+});
+
+test('usar a localização não recria o mapa', async ({ page, context }) => {
+  await context.grantPermissions(['geolocation']);
+  await context.setGeolocation({ latitude: -8.0476, longitude: -34.877 });
+  await page.goto('./#/entrar');
+  await page.getByRole('button', { name: 'Fazer Login' }).click();
+  await expect(page.getByText(/^Olá,/)).toBeVisible();
+  await page.evaluate(() => { location.hash = '/mapa'; });
+  const antes = await page.getByRole('region', { name: 'Mapa das unidades de saúde' }).elementHandle();
+  await page.getByRole('button', { name: 'Usar minha localização' }).click();
+  // a distância só aparece quando a lista com o ponto já chegou
+  await expect(page.locator('.lista-unidades').getByText(/\d (m|km)\b/).first()).toBeVisible();
+  expect(await antes!.evaluate((e) => e.isConnected)).toBe(true);
+});
+
 test('cada pessoa que entra vê a própria carteira', async ({ page }) => {
   for (const [nome, primeiro] of [['Valentina Oliveira Ferreira', 'Valentina'], ['Matheus Rocha Vasconcelos', 'Matheus']]) {
     await page.goto('./#/entrar');
@@ -134,14 +165,14 @@ test('cada pessoa que entra vê a própria carteira', async ({ page }) => {
   await expect(page.getByRole('radio', { name: 'E-mail' })).toBeChecked();
   await page.getByRole('button', { name: 'Fazer Login' }).click();
   await page.getByRole('link', { name: 'Vacinação' }).click();
-  await expect(page.getByText(/entre com a sua conta gov.br/)).toBeVisible();
+  await expect(page.getByText(/Para baixar a carteira em PDF, entre com a sua conta gov.br/)).toBeVisible();
 });
 
 test('todas as telas: sem "não posso tomar", alvos de toque grandes', async ({ page }) => {
   await page.goto('./#/entrar');
   await page.getByRole('button', { name: 'Fazer Login' }).click();
   await expect(page.getByText(/^Olá,/)).toBeVisible();
-  for (const rota of ['/conecta', '/', '/vacinas', '/vacinas?aba=proximas', '/historico', '/mapa', '/lembretes', '/atualizar-caderneta', '/ouvidoria', '/unidades/1', '/mapa?vacina=4']) {
+  for (const rota of ['/conecta', '/', '/vacinas', '/vacinas?aba=proximas', '/historico', '/mapa', '/lembretes', '/atualizar-caderneta', '/ouvidoria', '/unidades/1']) {
     await page.evaluate((r) => { location.hash = r; }, rota);
     await expect(page.locator('.spinner')).toHaveCount(0);
     const texto = (await page.locator('body').innerText()).toLowerCase();

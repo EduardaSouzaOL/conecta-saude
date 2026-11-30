@@ -105,10 +105,6 @@ svg { flex-shrink: 0; }
 .link { color: var(--azul); text-decoration: underline; font-weight: 500; }
 .atualizacao { font-size: 13px; color: var(--texto-suave); margin: 14px 4px 0; text-align: center; }
 .eyebrow { color: var(--teal); font-size: 12px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; }
-.eyebrow-emdia { color: var(--verde); }
-.eyebrow-atrasada { color: var(--vermelho); }
-.eyebrow-aviso { color: var(--ambar); }
-.eyebrow-proxima { color: var(--texto-suave); }
 .ver-mais { text-align: center; margin: 8px 0 4px; }
 .ver-mais .link { display: inline-flex; min-height: 44px; align-items: center; padding: 0 12px; font-weight: 700; }
 
@@ -235,11 +231,8 @@ svg { flex-shrink: 0; }
 .cartao-campanha p { color: var(--texto-suave); font-size: 15px; }
 .cartao-campanha .selo { margin-top: 8px; }
 .selo { display: inline-block; font-size: 13px; font-weight: 700; padding: 3px 10px; border-radius: 12px; }
-.selo-atrasada { color: var(--vermelho); background: var(--vermelho-fundo); }
 .selo-pode { color: var(--ambar); background: var(--ambar-fundo); }
-.selo-emdia { color: var(--verde); background: var(--verde-fundo); }
 .selo-proxima { color: var(--texto-suave); background: var(--cinza-fundo); }
-.selo-aviso { color: var(--ambar); background: var(--ambar-fundo); }
 .selo-novo { color: #fff; background: #d92d20; margin-bottom: 4px; }
 
 /* Acompanhamento (linha do tempo) */
@@ -266,24 +259,24 @@ a.marco-titulo { color: var(--azul); text-decoration: underline; }
 .dados { display: grid; grid-template-columns: auto 1fr; gap: 6px 12px; margin: 6px 0 0; font-size: 14px; }
 .dados dt { color: var(--texto-fraco); }
 .dados dd { margin: 0; font-weight: 600; }
-.cartao-ubs { display: flex; flex-direction: column; gap: 12px; }
-.cartao-ubs h2 a { text-decoration: underline; color: var(--texto); }
 
 /* Mapa */
 .painel-branco { margin-top: 20px; padding: 18px 16px; background: var(--branco); border-radius: 24px 24px 0 0; box-shadow: 0 -4px 16px rgb(16 24 40 / 6%); display: flex; flex-direction: column; gap: 10px; }
 .mapa-moldura { position: relative; }
-.mapa { height: 300px; border-radius: var(--raio); overflow: hidden; background: #e7ecf2; z-index: 0; }
+.mapa { height: 380px; border-radius: var(--raio); overflow: hidden; background: #e7ecf2; z-index: 0; box-shadow: var(--sombra); }
+/* fundo mais claro, para os postos aparecerem */
+.mapa .leaflet-tile-pane { filter: saturate(.55) brightness(1.05) contrast(.95); }
 .mapa-baixo { height: 250px; }
-.mapa-mini { height: 150px; border-radius: 14px; }
 .mapa-botao { position: absolute; z-index: 500; width: var(--alvo); height: var(--alvo); border-radius: 10px; border: 0; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: var(--sombra); }
-.mapa-filtro { top: 12px; left: 12px; background: #fff; color: var(--azul); }
 .mapa-local { bottom: 24px; right: 12px; background: var(--azul); color: #fff; }
-.pino span { display: flex; align-items: center; justify-content: center; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); border: 3px solid #fff; box-shadow: 0 2px 6px rgb(0 0 0 / 35%); }
-.pino svg { transform: rotate(45deg); }
+.pino span { display: block; background: var(--teal); border: 2px solid #fff; box-shadow: 0 2px 6px rgb(0 0 0 / 35%); }
+/* de longe, um ponto; a área de toque é maior que o desenho */
+.pino-ponto span { width: 14px; height: 14px; margin: 5px; border-radius: 50%; }
+.pino-gota span { display: flex; align-items: center; justify-content: center; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); border-width: 3px; }
+.pino-gota svg { transform: rotate(45deg); }
+.pino-selecionado span { background: var(--azul); }
 .local { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 0 16px; border-radius: 14px; border: 0; background: var(--branco); box-shadow: var(--sombra); font-size: 15px; font-weight: 500; text-align: left; cursor: pointer; }
 .local svg { color: #e5484d; }
-.campo { display: flex; flex-direction: column; gap: 6px; font-weight: 600; font-size: 14px; }
-.campo select { min-height: var(--alvo); border-radius: 12px; border: 1px solid var(--cinza-barra); padding: 0 12px; background: var(--branco); font-size: 16px; }
 .erro-campo { color: var(--vermelho); font-size: 14px; }
 
 /* Unidade */
@@ -304,12 +297,6 @@ a.marco-titulo { color: var(--azul); text-decoration: underline; }
 .info-unidade li { display: flex; gap: 10px; align-items: flex-start; }
 .info-unidade svg { color: var(--teal); width: 20px; height: 20px; margin-top: 2px; }
 .info-unidade a { min-height: 32px; display: inline-flex; align-items: center; }
-.lista-vacinas-unidade { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 8px; }
-.lista-vacinas-unidade li { display: inline-flex; flex-direction: column; gap: 2px; padding: 8px 14px; border-radius: 18px; border: 1.5px solid var(--linha); font-size: 14px; }
-.lista-vacinas-unidade .nome { font-weight: 600; }
-.lista-vacinas-unidade .selo { padding: 0; background: none; font-size: 12px; }
-.lista-vacinas-unidade .detalhe { font-size: 12px; }
-.lista-vacinas-unidade .destacada { border-color: var(--teal); background: #e6f6f6; }
 
 /* Lembretes */
 .lembrete { display: flex; gap: 12px; }

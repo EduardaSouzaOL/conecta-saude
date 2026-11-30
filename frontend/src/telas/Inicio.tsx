@@ -122,7 +122,7 @@ export function Inicio() {
 }
 
 function PostosProximos() {
-  const unidades = useUnidades(undefined, null);
+  const unidades = useUnidades(null);
   const [selecionada, setSelecionada] = useState<number | null>(null);
   if (!unidades.data || unidades.data.unidades.length === 0) return null;
   const lista = unidades.data.unidades;
