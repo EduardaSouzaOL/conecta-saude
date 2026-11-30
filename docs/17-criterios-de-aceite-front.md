@@ -10,7 +10,7 @@
 
 - Backend local: ver `README.md` do repositório. Perfil `dev`, porta `8080`.
 - Token de teste: `Authorization: Bearer dev-pessoa-<id>` = a pessoa entrou com **gov.br**. Ex.: `dev-pessoa-4` = Valentina (mãe do Heitor, pessoa 5). Outros casos bons: pessoa 48 (Bernardo) e pessoa 95.
-- Para testar quem entrou com **e-mail** (D22): `dev-pessoa-<id>-email` (ex.: `dev-pessoa-4-email`). A carteira em PDF responde `403`; a ouvidoria funciona (D27).
+- Para testar quem entrou com **e-mail** (D22): `dev-pessoa-<id>-email` (ex.: `dev-pessoa-4-email`). A carteira em PDF responde `403`; a ouvidoria funciona, até sem token (D27).
 - No perfil `dev`, "hoje" é fixo em **24/11/2026**, a mesma data dos exemplos do contrato.
 - CORS: o `dev` libera `http://localhost:5173` (Vite).
 - Sem backend rodando: gerar mocks (ex.: MSW) a partir dos `examples` do contrato.
@@ -32,7 +32,7 @@
 | `/v1/campanhas?vigentes=true&idPessoa=` | Campanhas e se a pessoa é elegível | Campanhas |
 | `/v1/vacinas` | Catálogo de vacinas e doenças | Conteúdo educativo |
 | `/v1/pessoas/{idPessoa}/carteira.pdf` | Carteira de vacinação em PDF (`application/pdf`), **só com login gov.br** (D22) | Botão "Baixar carteira" |
-| `/v1/ouvidoria` | Texto e canais da ouvidoria, com qualquer login (D27) | Ouvidoria |
+| `/v1/ouvidoria` | Texto e canais da ouvidoria, aberta a todos (D27) | Ouvidoria |
 
 Erros vêm em Problem Details (`application/problem+json`, campos `type`, `title`, `status`, `detail`). O `403` de quem não entrou com gov.br tem `type` = `/problemas/login-gov-br-necessario`; os outros `403` (sem acesso à pessoa) têm `type` = `about:blank`.
 
@@ -79,7 +79,7 @@ Mapa: `avisoPortaAberta` = "Vacina é porta aberta: você pode se vacinar em qua
 ### 5.0 Tela "Entrar como" (só na demonstração, `/v1/demo/pessoas`)
 - [ ] Lista as pessoas que vêm da API, com nome, idade, `resumo` e dependentes. Não pede senha.
 - [ ] Ao escolher, o front guarda o token **só em memória** e manda `Authorization: Bearer <tokenGovBr>`. A opção "entrar com e-mail" usa o `tokenEmail` (mostra que a carteira em PDF some, D22).
-- [ ] Botão **"Continuar sem entrar"**: abre só mapa, detalhe da unidade, campanhas sem `idPessoa` e conteúdo educativo. Telas de dado pessoal mostram um convite para entrar.
+- [ ] Botão **"Continuar sem entrar"**: abre só mapa, detalhe da unidade, campanhas sem `idPessoa`, ouvidoria e conteúdo educativo. Telas de dado pessoal mostram um convite para entrar.
 - [ ] Mostra o `aviso` ("Só para demonstração…").
 - [ ] Esta tela **não existe** no Conecta de verdade; só aparece com a API no perfil dev.
 
@@ -135,7 +135,7 @@ Mapa: `avisoPortaAberta` = "Vacina é porta aberta: você pode se vacinar em qua
 - [ ] Lembrete de dose (`tipo: DOSE`) abre o detalhe da dose (`idDose`) ou o mapa (`vacina.id`); lembrete de campanha abre a campanha (`idCampanha`).
 - [ ] Mostra os `avisos` da lista.
 - [ ] `textoNotificacao` **não** é usado na tela (é para push futuro, sem dado de saúde).
-- [ ] Sem push no piloto (D20). Aba "Próxima" para doses mais distantes: **[aguarda Figma]**.
+- [ ] Sem push no piloto (D20). Aba "Próximas" para doses mais distantes: **[aguarda Figma]**.
 
 ### 5.8 Campanhas (`/v1/campanhas?vigentes=true&idPessoa=`)
 - [ ] Lista campanhas vigentes com nome, descrição, período (`dataInicio` a `dataFim`), `publicoAlvo` e vacinas.
@@ -155,13 +155,13 @@ Mapa: `avisoPortaAberta` = "Vacina é porta aberta: você pode se vacinar em qua
 - [ ] **Segunda opção, "Baixar no Meu SUS Digital"** (D22, complemento): ao lado do botão da nossa carteira, uma ação que abre o Meu SUS Digital, onde a pessoa baixa o documento oficial do Ministério. Aparece nas mesmas condições do botão da carteira (`recursos.carteiraPdf` `true`). A nossa carteira **não muda** por causa dessa opção. Abre fora do Conecta (app ou site do Meu SUS Digital); o endereço e se abre o app instalado ou a loja: **[pendente]** (Emprel/SESAU). O front não envia nenhum dado para o Meu SUS Digital.
 
 ### 5.11 Ouvidoria (`/v1/ouvidoria`, RF23, D27)
-- [ ] Aparece para qualquer forma de login (gov.br ou e-mail). Onde fica a entrada (menu, fim da tela de situação, detalhe da dose com `ATUALIZAR_CADERNETA`): **[aguarda Figma]**.
+- [ ] Aparece para todos, com qualquer login ou sem login (D27). Onde fica a entrada (menu, fim da tela de situação, detalhe da dose com `ATUALIZAR_CADERNETA`): **[aguarda Figma]**.
 - [ ] Mostra `orientacao`, cada canal de `canais` (`nome`, `descricao`) e os `avisos`, com o texto **como veio**.
 - [ ] Canal com `telefone` tem ação de **ligar** (`tel:` só com os dígitos, ex.: `tel:08002811520`); canal com `whatsapp` tem ação de **abrir o WhatsApp** (`https://wa.me/55` + dígitos, ex.: `https://wa.me/558191171407`); canal com `site` abre o link fora do app. Campo `null` não aparece. Hoje são 3 canais: ouvidoria municipal do Recife (0800), ConectaZap (WhatsApp) e OuvSUS (136).
 - [ ] O app **não registra** a manifestação: só mostra os canais.
 
 ## 6. Fora do piloto ou em aberto
 
-- A carteira em PDF entrou no piloto **só para login gov.br** (D22, 25/11/2026); a ouvidoria vale para qualquer login (D27). Em aberto: nível de conta gov.br exigido, como o token do Conecta informa o método de login (Emprel) e alinhamento da carteira com o Meu SUS Digital.
+- A carteira em PDF entrou no piloto **só para login gov.br** (D22, 25/11/2026); a ouvidoria é aberta a todos (D27). Em aberto: nível de conta gov.br exigido, como o token do Conecta informa o método de login (Emprel) e alinhamento da carteira com o Meu SUS Digital.
 - Estoque por unidade (RF14): fora do MVP (D10); só a disponibilidade que a API manda.
 - Regras ainda a confirmar com a SESAU (influenza anual, idades máximas, folga de "atrasada"): ver o fim do [16](16-regra-situacao-vacinal.md). Não mudam o front, só o que a API devolve.

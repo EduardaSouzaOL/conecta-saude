@@ -57,7 +57,7 @@ svg { flex-shrink: 0; }
   .app { width: 412px; height: min(880px, calc(100dvh - 32px)); border-radius: 38px; border: 10px solid #1d2939; box-shadow: 0 24px 60px rgb(16 24 40 / 30%); }
 }
 
-/* Topo azul (no app real, é o topo do Conecta Recife) */
+/* Topo azul das telas da demonstração; no app real o topo é do Conecta (D27) */
 .topo-app {
   background: var(--gradiente); color: #fff; display: flex; align-items: center; justify-content: space-between;
   padding: calc(10px + env(safe-area-inset-top, 0px)) 16px 12px; border-radius: 0 0 22px 22px; min-height: 64px;
@@ -165,6 +165,7 @@ svg { flex-shrink: 0; }
 .cartao-vacina-topo svg { color: var(--azul); }
 .cartao-vacina-frase { color: var(--texto-suave); font-size: 14px; }
 .cartao-vacina-nota { color: var(--texto-suave); font-size: 13px; text-align: center; }
+.data-prevista { font-weight: 700; }
 .cartao-vacina-apagado .cartao-vacina-topo h3 { color: var(--texto-suave); }
 
 .etapas-titulo { font-size: 14px; font-weight: 500; margin-bottom: 8px; }

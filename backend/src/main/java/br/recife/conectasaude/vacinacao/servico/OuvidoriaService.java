@@ -5,8 +5,8 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 
 /**
- * Canal de ouvidoria (RF23, D27): texto e canais prontos, com a redação do contrato. O app não
- * registra a manifestação, só mostra os canais (RNF05).
+ * Canal de ouvidoria (RF23, D27: aberto a todos): texto e canais prontos, com a redação do
+ * contrato. O app não registra a manifestação, só mostra os canais (RNF05).
  *
  * <p>Canais confirmados em 25/11/2026: ouvidoria municipal do Recife, ConectaZap e OuvSUS.
  */

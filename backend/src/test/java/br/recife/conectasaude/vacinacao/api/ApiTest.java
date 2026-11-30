@@ -228,9 +228,20 @@ class ApiTest extends BancoDeTeste {
     }
 
     @Test
-    void ouvidoriaParaQuemEntrouComGovBrOuComEmail() throws Exception {
+    void soAVacinaAtrasadaTemDataPrevista() throws Exception {
+        var pessoa = comToken(get("/v1/pessoas/5/situacao-vacinal"), 4);
+        mvc.perform(pessoa).andExpect(status().isOk())
+                // Rotavírus D1 do Heitor: recomendada aos 2 meses
+                .andExpect(jsonPath("$.vacinas[?(@.vacina.id == 5)].dataPrevistaAtraso")
+                        .value(org.hamcrest.Matchers.contains("2026-07-07")))
+                .andExpect(jsonPath("$.vacinas[?(@.statusAba != 'ATRASADA')].dataPrevistaAtraso")
+                        .value(org.hamcrest.Matchers.everyItem(org.hamcrest.Matchers.nullValue())));
+    }
+
+    @Test
+    void ouvidoriaParaTodos() throws Exception {
         mvc.perform(comTokenEmail(get("/v1/ouvidoria"), 4)).andExpect(status().isOk());
-        mvc.perform(get("/v1/ouvidoria")).andExpect(status().isUnauthorized());
+        mvc.perform(get("/v1/ouvidoria")).andExpect(status().isOk());
         mvc.perform(comToken(get("/v1/ouvidoria"), 4)).andExpect(status().isOk())
                 .andExpect(jsonPath("$.canais[0].telefone").value("0800 281 1520"))
                 .andExpect(jsonPath("$.canais[1].whatsapp").value("(81) 9117-1407"))
@@ -293,13 +304,13 @@ class ApiTest extends BancoDeTeste {
     void modoVisitanteAbreSoDadoPublico() throws Exception {
         // Sem token: unidades, vacinas, campanhas e a lista da demonstração
         for (String caminho : new String[] {"/v1/unidades", "/v1/unidades?vacina=4&lat=-8.12&lng=-34.93",
-                "/v1/unidades/9", "/v1/vacinas", "/v1/campanhas", "/v1/campanhas?vigentes=true", "/v1/demo/pessoas"}) {
+                "/v1/unidades/9", "/v1/vacinas", "/v1/campanhas", "/v1/campanhas?vigentes=true", "/v1/demo/pessoas",
+                "/v1/ouvidoria"}) {
             mvc.perform(get(caminho)).andExpect(status().isOk());
         }
         // Dado de pessoa continua exigindo login
         for (String caminho : new String[] {"/v1/campanhas?idPessoa=5", "/v1/eu", "/v1/eu/lembretes",
-                "/v1/pessoas/5/situacao-vacinal", "/v1/pessoas/5/registros", "/v1/pessoas/5/carteira.pdf",
-                "/v1/ouvidoria"}) {
+                "/v1/pessoas/5/situacao-vacinal", "/v1/pessoas/5/registros", "/v1/pessoas/5/carteira.pdf"}) {
             mvc.perform(get(caminho)).andExpect(status().isUnauthorized())
                     .andExpect(content().contentTypeCompatibleWith("application/problem+json"));
         }

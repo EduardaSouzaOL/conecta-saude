@@ -67,6 +67,7 @@ public final class AgrupadorVacinas {
             List<DoseTrilha> protocolo,
             LocalDate dataUltimaDose,
             String periodicidadeTexto,
+            LocalDate dataPrevistaAtraso,
             LocalDate proximaDataDisponivel,
             boolean podeVerOndeTomar) {}
 
@@ -112,21 +113,12 @@ public final class AgrupadorVacinas {
         VacinaCalculada destaque = vacinas.stream()
                 .filter(v -> v.statusAba() == StatusAba.ATRASADA
                         && v.subsecaoAtrasada() == SubsecaoAtrasada.AINDA_POSSO_TOMAR)
-                .min(Comparator.comparing(AgrupadorVacinas::dataAtrasoMaisAntiga,
+                .min(Comparator.comparing(VacinaCalculada::dataPrevistaAtraso,
                                 Comparator.nullsLast(Comparator.naturalOrder()))
                         .thenComparingInt(VacinaCalculada::idVacina))
                 .orElse(null);
 
         return new Resultado(List.copyOf(vacinas), new Resumo(atrasadas, podeTomar, emDia, proximas), destaque);
-    }
-
-    private static LocalDate dataAtrasoMaisAntiga(VacinaCalculada v) {
-        return v.protocolo().stream()
-                .filter(d -> d.estado() == EstadoDose.ATRASADA)
-                .map(DoseTrilha::dataRecomendada)
-                .filter(Objects::nonNull)
-                .min(Comparator.naturalOrder())
-                .orElse(null);
     }
 
     private static VacinaCalculada montarVacina(List<DoseCalculada> ativas, List<DoseCalendario> fora) {
@@ -197,6 +189,14 @@ public final class AgrupadorVacinas {
                 .max(Comparator.naturalOrder())
                 .orElse(null);
 
+        // Quando a dose atrasada mais antiga era recomendada; nulo sem dose atrasada.
+        LocalDate previstaAtraso = protocolo.stream()
+                .filter(d -> d.estado() == EstadoDose.ATRASADA)
+                .map(DoseTrilha::dataRecomendada)
+                .filter(Objects::nonNull)
+                .min(Comparator.naturalOrder())
+                .orElse(null);
+
         // Com dose atrasada ou disponível não há data a esperar: a vacina já pode ser tomada.
         LocalDate proximaDisponivel = temAtrasada || temDisponivel ? null : protocolo.stream()
                 .filter(d -> d.estado() != EstadoDose.TOMADA)
@@ -219,6 +219,7 @@ public final class AgrupadorVacinas {
                 List.copyOf(protocolo),
                 ultimaDose,
                 referencia.periodicidadeTexto(),
+                previstaAtraso,
                 proximaDisponivel,
                 podeVerOndeTomar);
     }

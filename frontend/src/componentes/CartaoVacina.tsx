@@ -1,14 +1,15 @@
 import { Link } from 'react-router';
 import type { VacinaSituacao } from '../api/tipos';
 import { fraseDaVacina } from '../util/situacao';
+import { DataPrevista } from './DataPrevista';
 import { Etapas } from './Etapas';
 import { IconeSeta } from './Icones';
 import { Orientacoes } from './Orientacoes';
 
 /**
- * Cartão da vacina (protótipo "Minha Vacinação"): nome e seta, frase da situação, etapas do
- * esquema (ou a periodicidade), "Veja onde tomar essa vacina" (desabilitado em Próxima) e
- * "Ver detalhes".
+ * Cartão da vacina (protótipo "Minha Vacinação"): nome e seta, data prevista (se atrasada), frase
+ * da situação, etapas do esquema (ou a periodicidade), "Veja onde tomar essa vacina" (desabilitado
+ * em Próximas), "Ver detalhes" e "Ver documentos".
  */
 export function CartaoVacina({ idPessoa, vacina: v }: { idPessoa: number; vacina: VacinaSituacao }) {
   const detalhe = `/vacinas/${idPessoa}/${v.vacina.id}`;
@@ -21,6 +22,7 @@ export function CartaoVacina({ idPessoa, vacina: v }: { idPessoa: number; vacina
         <h3>{v.vacina.nome}</h3>
         <IconeSeta />
       </Link>
+      <DataPrevista data={v.dataPrevistaAtraso} />
       <p className="cartao-vacina-frase">{fraseDaVacina(v)}</p>
       <Orientacoes orientacoes={orientacoes} />
       {v.periodicidadeTexto && <p className="cartao-vacina-nota">{v.periodicidadeTexto}</p>}
@@ -29,11 +31,15 @@ export function CartaoVacina({ idPessoa, vacina: v }: { idPessoa: number; vacina
       <Link to={detalhe} className="botao botao-contorno">
         Ver detalhes
       </Link>
+      {/* sem ação: o comprovante por vacina ainda não existe (D27) */}
+      <button type="button" className="botao botao-contorno" disabled>
+        Ver documentos
+      </button>
     </article>
   );
 }
 
-/** Um só botão: abre o mapa quando já dá para tomar; em Próxima aparece desabilitado. */
+/** Um só botão: abre o mapa quando já dá para tomar; em Próximas aparece desabilitado. */
 function OndeTomar({ vacina: v }: { vacina: VacinaSituacao }) {
   const texto = 'Veja onde tomar essa vacina';
   if (v.podeVerOndeTomar) {

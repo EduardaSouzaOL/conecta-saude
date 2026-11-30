@@ -93,7 +93,7 @@ A pasta `frontend/` ainda não existe: veja [Status e próximos passos](#status-
 
    A pessoa 4 (Valentina) vê os próprios dados e os do filho Heitor (pessoa 5). Outra pessoa devolve **403**; sem token, **401**.
 
-   `dev-pessoa-<id>` simula login com **gov.br**; `dev-pessoa-<id>-email`, login com **e-mail**. A carteira em PDF só funciona com gov.br (D22); a ouvidoria, com os dois (D27):
+   `dev-pessoa-<id>` simula login com **gov.br**; `dev-pessoa-<id>-email`, login com **e-mail**. A carteira em PDF só funciona com gov.br (D22); a ouvidoria é aberta a todos (D27):
 
    ```bash
    curl -H "Authorization: Bearer dev-pessoa-4" -o carteira.pdf http://localhost:8080/v1/pessoas/5/carteira.pdf

@@ -61,7 +61,7 @@ public class MinhaVacinacaoController {
                 .body(carteira.gerar(idPessoa));
     }
 
-    /** Canais da ouvidoria (RF23): para qualquer forma de login (D27). */
+    /** Canais da ouvidoria (RF23): abertos a todos, inclusive sem login (D27). */
     @GetMapping("/ouvidoria")
     public Respostas.Ouvidoria ouvidoria() {
         return ouvidoria.ouvidoria();

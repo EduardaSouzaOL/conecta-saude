@@ -2,7 +2,10 @@ import type { ReactNode } from 'react';
 import brasao from '../assets/brasao-recife.png';
 import marca from '../assets/conecta-recife.png';
 
-/** Faixa azul do topo com a marca do Conecta Recife (Figma). `children` é a ação à direita. */
+/**
+ * Faixa azul do topo com a marca do Conecta Recife (Figma), só nas telas da demonstração: no app
+ * real o topo é do Conecta (D27). `children` é a ação à direita.
+ */
 export function Topo({ children }: { children?: ReactNode }) {
   return (
     <div className="topo-app">

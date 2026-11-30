@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import dados from '../demo/dados.json';
 import type { DetalheUnidade, ListaLembretes, ListaPessoasDemo, Ouvidoria, SituacaoVacinal } from '../api/tipos';
 import { renderizar } from '../teste/renderizar';
+import { dataBr } from '../util/datas';
 
 const respostas = (dados as unknown as { respostas: Record<string, unknown> }).respostas;
 const situacao = (id: number) => respostas[`/v1/pessoas/${id}/situacao-vacinal`] as SituacaoVacinal;
@@ -21,10 +22,16 @@ describe('Início', () => {
     expect(within(screen.getByRole('list', { name: 'Resumo das vacinas' })).getByRole('link', { name: `${r2.atrasadas} Atrasadas` })).toBeInTheDocument();
   });
 
-  it.each(['/', '/conecta'])('%s tem a marca do Conecta Recife no topo', async (rota) => {
-    renderizar(rota);
+  it('a home simulada do Conecta (demonstração) tem a marca no topo', async () => {
+    renderizar('/conecta');
     expect(await screen.findByRole('img', { name: 'Conecta Recife' })).toBeInTheDocument();
     expect(screen.getByRole('img', { name: 'Prefeitura do Recife' })).toBeInTheDocument();
+  });
+
+  it('fora da demonstração o módulo não desenha topo: quem desenha é o Conecta', async () => {
+    renderizar('/');
+    await screen.findByText('Matheus Rocha Vasconcelos');
+    expect(screen.queryByRole('img', { name: 'Conecta Recife' })).toBeNull();
   });
 
   it.each([
@@ -68,12 +75,22 @@ describe('Minha vacinação', () => {
     expect(screen.getByRole('tab', { name: 'Já posso tomar' })).toHaveAttribute('aria-selected', 'true');
   });
 
-  it('a aba e o resumo se chamam "Próxima", no singular', async () => {
+  it('a aba e o resumo se chamam "Próximas"', async () => {
     renderizar('/');
     const resumo = await screen.findByRole('list', { name: 'Resumo das vacinas' });
     const { proximas } = situacao(115).resumoVacinas;
-    expect(within(resumo).getByRole('link', { name: `${proximas} Próxima` })).toBeInTheDocument();
-    expect(screen.getByRole('tab', { name: 'Próxima' })).toBeInTheDocument();
+    expect(within(resumo).getByRole('link', { name: `${proximas} Próximas` })).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: 'Próximas' })).toBeInTheDocument();
+  });
+
+  it('vacina atrasada mostra a data prevista em linha própria e "Ver documentos" ainda sem ação', async () => {
+    renderizar('/vacinas?aba=atrasadas');
+    await userEvent.click(await screen.findByRole('radio', { name: /Ana/ }));
+    const v = situacao(116).vacinas.find((x) => x.statusAba === 'ATRASADA' && x.trilhaDoses.length > 0)!;
+    const cartao = (await screen.findByRole('heading', { level: 3, name: v.vacina.nome })).closest('article')!;
+    expect(within(cartao).getByText(`Prevista para ${dataBr(v.dataPrevistaAtraso!)}`)).toBeInTheDocument();
+    expect(within(cartao).getByRole('button', { name: 'Ver documentos' })).toBeDisabled();
+    expect(within(cartao).getByRole('link', { name: 'Ver detalhes' })).toBeInTheDocument();
   });
 
   it('vacina que ainda não pode ser tomada tem o botão do mapa desabilitado', async () => {
@@ -86,6 +103,7 @@ describe('Minha vacinação', () => {
     expect(botoes).toHaveLength(proximas.length);
     for (const b of botoes) expect(b).toBeDisabled();
     expect(screen.queryByRole('link', { name: 'Veja onde tomar essa vacina' })).toBeNull();
+    expect(screen.queryByText(/^Prevista para/)).toBeNull();
   });
 });
 
@@ -97,6 +115,7 @@ describe('Detalhe da vacina', () => {
     expect(screen.getByText(/Estas regras ainda estão em alinhamento/)).toBeInTheDocument();
     expect(screen.getByText('Protocolo')).toBeInTheDocument();
     expect(screen.getAllByText(/ - Atrasad/).length).toBeGreaterThan(0);
+    expect(screen.getByText(/^Prevista para \d{2}\/\d{2}\/\d{4}$/)).toBeInTheDocument();
     // a unidade sugerida leva a ressalva da disponibilidade
     expect(await screen.findByText('Disponibilidade simulada, só para demonstração.')).toBeInTheDocument();
   });
@@ -159,6 +178,7 @@ describe('Ouvidoria', () => {
   it.each([
     ['gov.br', 'dev-pessoa-115'],
     ['e-mail', 'dev-pessoa-115-email'],
+    ['nenhum login', null],
   ])('com %s, mostra os canais da API', async (_, token) => {
     renderizar('/ouvidoria', token);
     for (const c of (respostas['/v1/ouvidoria'] as Ouvidoria).canais) {

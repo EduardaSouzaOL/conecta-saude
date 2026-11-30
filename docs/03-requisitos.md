@@ -51,7 +51,7 @@ Fontes: minimundo, plano de trabalho e feedback da SESAU na reunião de 04/11/20
 | RF20 | Enviar notificações pelo app; WhatsApp/SMS como canal adicional, conforme integração disponível | Must (app) · Could (WhatsApp) |
 | RF21 | Guardar o histórico de notificações: destinatário, canal, data e situação do envio | Should |
 | RF22 | Exibir conteúdo educativo sobre dengue, zika, chikungunya, febre amarela e influenza (sintomas, transmissão, prevenção) | Should |
-| RF23 | Exibir canal de ouvidoria caso a unidade se recuse a fazer a transcrição, para qualquer forma de login (D27) | Must no piloto (D22); canais do Recife a confirmar com a SESAU |
+| RF23 | Exibir canal de ouvidoria caso a unidade se recuse a fazer a transcrição, para todos, com ou sem login (D27) | Must no piloto (D22); canais do Recife a confirmar com a SESAU |
 
 ### Integração e rastreabilidade
 
@@ -86,7 +86,7 @@ Fontes: minimundo, plano de trabalho e feedback da SESAU na reunião de 04/11/20
 | RN06 | A transcrição do cartão físico é feita por médico, enfermeiro ou técnico; basta foto ou cartão com vacina, dose, data e lote |
 | RN07 | A base de referência para a situação vacinal do cidadão deve consolidar **todas as fontes** (RNDS). Usar só o PEC e-SUS marcaria como atrasado quem tomou a dose na média/alta complexidade |
 | RN08 | Um lembrete sempre se refere a uma dose prevista **ou** a uma campanha |
-| RN09 | Download do PDF da carteira só para quem entrou com **login gov.br**; login por e-mail não tem acesso (D22). A ouvidoria vale para qualquer login (D27). Nível da conta gov.br a definir |
+| RN09 | Download do PDF da carteira só para quem entrou com **login gov.br**; login por e-mail não tem acesso (D22). A ouvidoria é aberta a todos, inclusive sem login (D27). Nível da conta gov.br a definir |
 
 ## Telas do protótipo do cidadão (referência)
 

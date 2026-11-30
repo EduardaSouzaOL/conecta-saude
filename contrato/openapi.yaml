@@ -1,10 +1,10 @@
 openapi: 3.1.0
 info:
   title: Minha vacinação · API do ConectaSaúde Recife
-  version: 0.11.0
+  version: 0.12.0
   summary: Situação vacinal, histórico de doses, lembretes, unidades, campanhas e vacinas para o módulo "Minha vacinação" do Conecta Recife.
   description: |
-    Contrato **v0.11.0** do microsserviço do módulo "Minha vacinação" (decisão D14). É a fonte de verdade
+    Contrato **v0.12.0** do microsserviço do módulo "Minha vacinação" (decisão D14). É a fonte de verdade
     para o backend (Spring Boot) e para o front web (React + TypeScript, D12/D15).
 
     Regras que valem para toda a API:
@@ -30,7 +30,7 @@ info:
     - **Carteira em PDF só com login gov.br (D22):** `GET /v1/pessoas/{idPessoa}/carteira.pdf`
       responde 403 (`/problemas/login-gov-br-necessario`) para quem entrou no Conecta com e-mail ou
       outra forma. `GET /v1/eu` diz como a pessoa entrou (`metodoLogin`) e o que ela pode usar
-      (`recursos`), para o front decidir o que mostrar. A ouvidoria vale para qualquer login (D27).
+      (`recursos`), para o front decidir o que mostrar. A ouvidoria é aberta a todos, inclusive sem login (D27).
     - A pessoa logada só acessa os próprios dados e os dos dependentes vinculados a ela
       (`pessoa_responsavel`, com corte automático aos 18 anos pela LGPD/ECA, salvo `CURADOR`/`TUTOR`, D24).
       Outra pessoa devolve **403**.
@@ -40,7 +40,8 @@ info:
       Hepatite B ≥ 7 anos entra como `PODE_TOMAR` (nunca `ATRASADA`, dispensada se Penta D3 consta);
       Influenza segue fora da situação vacinal até definição da temporada pela SESAU.
     - **Modo visitante:** como o "Continuar sem entrar" do Conecta, `GET /v1/unidades`,
-      `GET /v1/unidades/{idUnidade}`, `GET /v1/vacinas` e `GET /v1/campanhas` (sem `idPessoa`)
+      `GET /v1/unidades/{idUnidade}`, `GET /v1/vacinas`, `GET /v1/ouvidoria` e `GET /v1/campanhas`
+      (sem `idPessoa`)
       respondem sem token. Com token, ele é conferido como nos outros endpoints (inválido = 401).
       `GET /v1/campanhas?idPessoa=` e todo dado de pessoa continuam exigindo login.
     - **Tela "Entrar como" (só no perfil dev):** `GET /v1/demo/pessoas` lista pessoas da base
@@ -75,7 +76,7 @@ tags:
   - name: Vacinas
     description: Catálogo de vacinas e doenças que elas previnem (RF22)
   - name: Ouvidoria
-    description: Canais de ouvidoria (RF23), para qualquer forma de login (D27)
+    description: Canais de ouvidoria (RF23), abertos a todos, inclusive sem login (D27)
   - name: Só com login gov.br
     description: Carteira de vacinação em PDF (RF09), só para quem entrou com gov.br (D22)
 
@@ -172,7 +173,7 @@ paths:
                     `dosesForaDaIdade` e a dT sem `dataDisponivel` não geram lembrete. Heitor tem 4
                     doses atrasadas. A VIP D3 dele fica disponível em 07/12/2026, fora da janela de
                     7 dias (até 01/12/2026), e não gera lembrete "em breve": aparece só na aba
-                    "Próxima". A Meningo C D2 dele não gera lembrete próprio porque não tem
+                    "Próximas". A Meningo C D2 dele não gera lembrete próprio porque não tem
                     `dataDisponivel` (falta a D1): o lembrete é o da Meningo C D1, atrasada. A
                     Multivacinação 2026 (público de 0 a 14 anos, 11 meses e 29 dias) gera lembrete só
                     para o Heitor, que está na faixa etária e tem doses atrasadas de vacinas da
@@ -339,6 +340,7 @@ paths:
                         - { idDose: 15, idEsquema: 6, numeroDose: 2, nomeDose: 2ª dose, descricao: 4 meses, estado: TOMADA, dataRecomendada: '2026-09-07', dataDisponivel: null, registro: { idRegistro: SIM-RIA-000041, dataAplicacao: '2026-11-08', transcricao: false, unidade: { id: 7, nome: USF Vila São Miguel Marrom Glace } }, orientacoes: [] }
                       dataUltimaDose: '2026-11-08'
                       periodicidadeTexto: null
+                      dataPrevistaAtraso: '2026-07-07'
                       proximaDataDisponivel: null
                       podeVerOndeTomar: true
                     vacinas:
@@ -355,6 +357,7 @@ paths:
                           - { idDose: 15, idEsquema: 6, numeroDose: 2, nomeDose: 2ª dose, descricao: 4 meses, estado: TOMADA, dataRecomendada: '2026-09-07', dataDisponivel: null, registro: { idRegistro: SIM-RIA-000041, dataAplicacao: '2026-11-08', transcricao: false, unidade: { id: 7, nome: USF Vila São Miguel Marrom Glace } }, orientacoes: [] }
                         dataUltimaDose: '2026-11-08'
                         periodicidadeTexto: null
+                        dataPrevistaAtraso: '2026-07-07'
                         proximaDataDisponivel: null
                         podeVerOndeTomar: true
                     doses:
@@ -414,6 +417,7 @@ paths:
                           - { idDose: 20, idEsquema: 8, numeroDose: 2, nomeDose: 2ª dose, descricao: 5 meses, estado: DISPONIVEL, dataRecomendada: '2026-12-13', dataDisponivel: '2026-11-19', registro: null, orientacoes: [] }
                         dataUltimaDose: '2026-10-20'
                         periodicidadeTexto: null
+                        dataPrevistaAtraso: null
                         proximaDataDisponivel: null
                         podeVerOndeTomar: true
                     doses:
@@ -467,6 +471,7 @@ paths:
                           - { idDose: 20, idEsquema: 8, numeroDose: 2, nomeDose: 2ª dose, descricao: 5 meses, estado: PRAZO_ENCERRADO, dataRecomendada: null, dataDisponivel: null, registro: null, orientacoes: [] }
                         dataUltimaDose: null
                         periodicidadeTexto: null
+                        dataPrevistaAtraso: null
                         proximaDataDisponivel: null
                         podeVerOndeTomar: false
                     doses:
@@ -689,6 +694,7 @@ paths:
                     totalEtapas: 2
                     dataUltimaDose: '2026-11-08'
                     periodicidadeTexto: null
+                    dataPrevistaAtraso: '2026-07-07'
                     proximaDataDisponivel: null
                     podeVerOndeTomar: true
                     doencas:
@@ -1369,13 +1375,16 @@ paths:
     get:
       tags: [Ouvidoria]
       operationId: obterOuvidoria
+      security:
+        - {}
+        - tokenConecta: []
       summary: Canais de ouvidoria
       description: |
         Canais de ouvidoria para quando a unidade de saúde se recusa a atualizar (transcrever) a
         caderneta ou há outro problema no atendimento de vacinação (RF23). O texto e os canais vêm
         prontos; o front mostra sem mudar a redação.
 
-        - **Qualquer forma de login** (D27): gov.br, e-mail ou outra.
+        - **Aberta a todos** (D27): responde sem token (modo visitante) e com qualquer forma de login.
         - Canais (confirmados em 25/11/2026): Ouvidoria Municipal de Saúde do Recife (0800 281 1520),
           WhatsApp ConectaZap ((81) 9117-1407, opção Atendimento e depois Ouvidoria SUS) e
           Ouvidoria-Geral do SUS (OuvSUS, 136).
@@ -1890,7 +1899,7 @@ components:
         Aba em que a vacina aparece (RULE-01, nunca "não posso tomar"):
         `ATRASADA` → `PODE_TOMAR` → `EM_DIA` → `PROXIMAS`. Sem dose atrasada nem disponível, a vacina
         com alguma dose tomada fica em `EM_DIA`, mesmo com `ATUALIZAR_CADERNETA` (D27); sem nenhuma,
-        em `PROXIMAS` (no app, aba "Próxima").
+        em `PROXIMAS` (no app, aba "Próximas").
       enum: [ATRASADA, PODE_TOMAR, EM_DIA, PROXIMAS]
 
     SubsecaoAtrasada:
@@ -1951,6 +1960,7 @@ components:
         - trilhaDoses
         - dataUltimaDose
         - periodicidadeTexto
+        - dataPrevistaAtraso
         - proximaDataDisponivel
         - podeVerOndeTomar
       properties:
@@ -1988,6 +1998,12 @@ components:
         periodicidadeTexto:
           type: [string, 'null']
           description: Texto de periodicidade (ex. "Reforço a cada 10 anos"). `null` em `DOSES`.
+        dataPrevistaAtraso:
+          type: [string, 'null']
+          format: date
+          description: |
+            `dataRecomendada` da dose `ATRASADA` mais antiga da vacina, que o front mostra como "Prevista
+            para". `null` quando não há dose atrasada (inclui `PRAZO_ENCERRADO`).
         proximaDataDisponivel:
           type: [string, 'null']
           format: date
@@ -2214,6 +2230,7 @@ components:
         - totalEtapas
         - dataUltimaDose
         - periodicidadeTexto
+        - dataPrevistaAtraso
         - proximaDataDisponivel
         - podeVerOndeTomar
         - doencas
@@ -2250,6 +2267,12 @@ components:
           format: date
         periodicidadeTexto:
           type: [string, 'null']
+        dataPrevistaAtraso:
+          type: [string, 'null']
+          format: date
+          description: |
+            `dataRecomendada` da dose `ATRASADA` mais antiga da vacina, que o front mostra como "Prevista
+            para". `null` quando não há dose atrasada (inclui `PRAZO_ENCERRADO`).
         proximaDataDisponivel:
           type: [string, 'null']
           format: date
@@ -2488,7 +2511,7 @@ components:
           `dataReferencia` 24/11/2026, até 01/12/2026). O Ministério da Saúde não define
           antecedência para lembrete; a revisão sistemática de Currie et al. (BMC Public Health
           2024;24:1753) mostra lembretes eficazes enviados de 1 a 7 dias antes e nenhum ensaio com
-          30 dias (D21, Adan, 25/11/2026). Doses mais distantes aparecem só na aba "Próxima" do front.
+          30 dias (D21, Adan, 25/11/2026). Doses mais distantes aparecem só na aba "Próximas" do front.
         - `CAMPANHA_VIGENTE`: cada campanha vigente na `dataReferencia` (as mesmas de
           `GET /v1/campanhas?vigentes=true`) **para a qual a pessoa é elegível**, com a regra de
           `Campanha.elegivel` (`true`): a pessoa está numa faixa etária da campanha e, se a

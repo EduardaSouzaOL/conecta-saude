@@ -38,7 +38,7 @@ export function usePessoasDemo() {
   return useQuery({ queryKey: ['demo'], staleTime: Infinity, queryFn: () => exigir(api.GET('/v1/demo/pessoas')) });
 }
 
-/** Canais da ouvidoria (RF23, D27): para qualquer forma de login. */
+/** Canais da ouvidoria (RF23, D27): abertos a todos. */
 export function useOuvidoria() {
   return useQuery({ queryKey: ['ouvidoria'], queryFn: () => exigir(api.GET('/v1/ouvidoria')) });
 }

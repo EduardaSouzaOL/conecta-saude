@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import type { StatusAba } from '../api/tipos';
 import { ABAS, ORDEM_ABAS } from '../util/situacao';
 
-/** Abas do protótipo: Atrasada, Já posso tomar, Em dia, Próxima (sublinhado na ativa). */
+/** Abas do protótipo: Atrasada, Já posso tomar, Em dia, Próximas (sublinhado na ativa). */
 export function AbasSituacao({
   aba,
   aoTrocar,

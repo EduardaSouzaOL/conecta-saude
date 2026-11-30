@@ -87,6 +87,7 @@ public final class Respostas {
             List<DoseNaTrilha> trilhaDoses,
             LocalDate dataUltimaDose,
             String periodicidadeTexto,
+            LocalDate dataPrevistaAtraso,
             LocalDate proximaDataDisponivel,
             boolean podeVerOndeTomar) {}
 
@@ -152,6 +153,7 @@ public final class Respostas {
             Integer totalEtapas,
             LocalDate dataUltimaDose,
             String periodicidadeTexto,
+            LocalDate dataPrevistaAtraso,
             LocalDate proximaDataDisponivel,
             boolean podeVerOndeTomar,
             List<DoencaResumo> doencas,
