@@ -534,18 +534,16 @@ SOBRENOMES = ["Silva", "Santos", "Oliveira", "Souza", "Lima", "Ferreira", "Costa
 # [RECIFE-UV] "Unidades de Vacinação", Portal de Dados Abertos do Recife (SESAU), recurso
 # 80485e13-0d12-4617-9c76-f70c82190e0a, atualizado em 02/03/2026, licença ODbL. Cópia sem
 # alteração em ../referencias/recife-unidades-vacinacao.csv. Todas as unidades reais vêm dela.
-# A base NÃO traz vacina disponível por unidade: a disponibilidade é SORTEADA (seed-03).
+# A base aberta NÃO traz vacina disponível por unidade, e nenhum estoque é inventado (D28).
 # ---------------------------------------------------------------------------
 ARQUIVO_UNIDADES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "referencias",
                                 "recife-unidades-vacinacao.csv")
 TIPOS_UNIDADE = {"Unidade de Saúde da Família": "USF", "Unidade de Saúde da Família/Upinha Dia": "UPINHA",
                  "Upinha 24h": "UPINHA"}
 DISTRITOS = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII"]
-AVISO_SIMULADO = "Disponibilidade simulada, só para demonstração."
 
 # Unidades onde as pessoas sintéticas se vacinam (id_unidade = posição). Cada uma é uma unidade
-# real, escolhida pelo CNES. O perfil é só da simulação e define a disponibilidade sorteada: na base
-# sintética, BCG fica indisponível em toda unidade COMUM (exemplo de "sala de referência").
+# real, escolhida pelo CNES. O perfil só conta os sorteios que mantêm a população estável.
 # A maternidade é FICTÍCIA (a base aberta não tem maternidade) e só existe na base sintética.
 UNIDADES_SIMULACAO = [  # (CNES real, perfil)
     (None, "COMUM"), ("0022225", "COMUM"), ("3301974", "COMUM"), ("0002135", "COMUM"), (None, "REFERENCIA_BCG"),
@@ -727,7 +725,7 @@ def main():
     reais = ler_unidades()
     simulacao = unidades_da_simulacao(reais)
     perfis = [perfil for _, perfil in UNIDADES_SIMULACAO] + [MATERNIDADE[1]]
-    uni_rows, uv, cnes_set = [], [], set()
+    uni_rows, cnes_set = [], set()
     for i, perfil in enumerate(perfis, start=1):
         while True:
             cnes = "99" + "".join(str(rng.randint(0, 9)) for _ in range(5))
@@ -741,29 +739,19 @@ def main():
             nome, cnes, tipo, ds, end, fone, lat, lon, horario = simulacao[i - 1]
         uni_rows.append((i, nome, cnes, tipo, ds, True, end, fone, lat, lon, horario))
 
-    def disponibilidades(id_unidade, perfil, sorteio):
-        for v in VACINAS:
-            if perfil == "MATERNIDADE" and v["nome"] not in ("BCG", "Hepatite B"):
-                continue
-            disp = "DISPONIVEL"
-            if v["nome"] == "BCG" and perfil == "COMUM":
-                disp = "TEMPORARIAMENTE_INDISPONIVEL"
-            elif sorteio.random() < 0.06:
-                disp = "INDISPONIVEL"
-            yield (id_unidade, vac_id[v["nome"]], disp, AVISO_SIMULADO, datetime(2026, 11, 3, 8, 0))
+    # A base não traz estoque por unidade (D28). Os sorteios que o geravam continuam sendo
+    # consumidos, para a população sintética não mudar.
+    for perfil in perfis:
+        for _ in range({"MATERNIDADE": 2, "COMUM": len(VACINAS) - 1}.get(perfil, len(VACINAS))):
+            rng.random()
 
-    for i, perfil in enumerate(perfis, start=1):
-        uv.extend(disponibilidades(i, perfil, rng))
-
-    # As demais unidades reais não entram na população: sorteio próprio, sem mexer na dela.
+    # As demais unidades reais não entram na população.
     na_simulacao = {u[1] for u in simulacao}
-    sorteio_extra = random.Random(f"{semente}-unidades")
     demais = []
     for u in (u for u in reais if u[1] is None or u[1] not in na_simulacao):
         nome, cnes, tipo, ds, end, fone, lat, lon, horario = u
         id_unidade = len(uni_rows) + len(demais) + 1
         demais.append((id_unidade, nome, cnes, tipo, ds, True, end, fone, lat, lon, horario))
-        uv.extend(disponibilidades(id_unidade, "COMUM", sorteio_extra))
 
     colunas_unidade = ["id_unidade", "nome", "cnes", "tipo_unidade", "distrito_sanitario",
                        "possui_sala_vacina", "endereco", "telefone", "latitude", "longitude",
@@ -1095,10 +1083,8 @@ def main():
     # --- SQL seed-03 ---
     s3 = CAB.format(titulo="dados sintéticos (pessoas, registros RNDS, caderneta simulada)", semente=semente,
                     origem=SINTETICOS)
-    s3 += "-- maternidade FICTÍCIA e dados SORTEADOS sobre as unidades (disponibilidade e campanhas)\n"
+    s3 += "-- maternidade FICTÍCIA e unidades das campanhas (simuladas)\n"
     s3 += inserts("unidade_saude", colunas_unidade, [u for u in todas if u[3] == "MATERNIDADE"])
-    s3 += inserts("unidade_vacina", ["id_unidade", "id_vacina", "disponibilidade", "observacao",
-                                     "data_atualizacao"], uv)
     s3 += inserts("campanha_unidade", ["id_campanha", "id_unidade"],
                   [(c, u[0]) for c in (1, 2) for u in todas if u[3] != "MATERNIDADE"])
     s3 += inserts("pessoa", ["id_pessoa", "nome", "cpf", "cns", "data_nascimento", "sexo", "telefone", "email"],

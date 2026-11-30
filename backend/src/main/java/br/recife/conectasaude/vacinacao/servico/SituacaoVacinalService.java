@@ -43,6 +43,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -98,6 +99,10 @@ public class SituacaoVacinalService {
         ResultadoSituacao r = ctx.resultado();
         AgrupadorVacinas.Resultado agrupado = AgrupadorVacinas.agrupar(r);
         OffsetDateTime ultimaSincronizacao = ultimaSincronizacao();
+        Map<String, Integer> dePara = deParaImunobiologicoVacina();
+        // há comprovante quando a vacina tem alguma dose registrada
+        Function<AgrupadorVacinas.VacinaCalculada, Respostas.VacinaSituacao> vacina = v -> Mapeamento.vacina(v,
+                ctx.registros().stream().anyMatch(reg -> registroPertenceAVacina(reg, v.idVacina(), dePara)));
         return new Respostas.SituacaoVacinal(
                 Mapeamento.pessoa(ctx.pessoa()),
                 r.dataReferencia(),
@@ -108,8 +113,8 @@ public class SituacaoVacinalService {
                 new Respostas.ResumoVacinas(agrupado.resumo().atrasadas(), agrupado.resumo().podeTomar(),
                         agrupado.resumo().emDia(), agrupado.resumo().proximas()),
                 r.proximaDose() == null ? null : Mapeamento.dose(r.proximaDose()),
-                agrupado.destaqueHome() == null ? null : Mapeamento.vacina(agrupado.destaqueHome()),
-                agrupado.vacinas().stream().map(Mapeamento::vacina).toList(),
+                agrupado.destaqueHome() == null ? null : vacina.apply(agrupado.destaqueHome()),
+                agrupado.vacinas().stream().map(vacina).toList(),
                 r.doses().stream().map(Mapeamento::dose).toList(),
                 r.dosesForaDaIdade().stream().map(Mapeamento::foraDaIdade).toList(),
                 r.avisos().stream().map(Mapeamento::aviso).toList());
@@ -367,7 +372,7 @@ public class SituacaoVacinalService {
                     d.orientacoes().stream().map(Mapeamento::aviso).toList());
         }
 
-        static Respostas.VacinaSituacao vacina(AgrupadorVacinas.VacinaCalculada v) {
+        static Respostas.VacinaSituacao vacina(AgrupadorVacinas.VacinaCalculada v, boolean temComprovante) {
             return new Respostas.VacinaSituacao(
                     new Respostas.VacinaResumo(v.idVacina(), v.nomeVacina()),
                     v.idEsquema(),
@@ -382,7 +387,8 @@ public class SituacaoVacinalService {
                     v.periodicidadeTexto(),
                     v.dataPrevistaAtraso(),
                     v.proximaDataDisponivel(),
-                    v.podeVerOndeTomar());
+                    v.podeVerOndeTomar(),
+                    temComprovante);
         }
     }
 }

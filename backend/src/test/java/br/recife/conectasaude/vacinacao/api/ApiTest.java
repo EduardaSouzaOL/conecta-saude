@@ -26,6 +26,9 @@ import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilde
 @ExtendWith(OutputCaptureExtension.class)
 class ApiTest extends BancoDeTeste {
 
+    @Autowired
+    private org.springframework.jdbc.core.JdbcTemplate jdbc;
+
     @Autowired MockMvc mvc;
     @Autowired PessoaRepository pessoas;
 
@@ -97,36 +100,68 @@ class ApiTest extends BancoDeTeste {
     }
 
     @Test
-    void disponibilidadeDaBaseSinteticaChegaMarcadaComoSimulada() throws Exception {
-        String aviso = "Disponibilidade simulada, só para demonstração.";
-        mvc.perform(get("/v1/unidades?vacina=4"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.unidades[?(@.disponibilidadeVacina != 'SEM_INFORMACAO')].observacaoDisponibilidade").isNotEmpty())
-                .andExpect(jsonPath("$.unidades[?(@.disponibilidadeVacina != 'SEM_INFORMACAO')].observacaoDisponibilidade")
-                        .value(org.hamcrest.Matchers.everyItem(org.hamcrest.Matchers.is(aviso))));
-        mvc.perform(get("/v1/unidades/9"))
-                .andExpect(jsonPath("$.vacinas[*].observacao").isNotEmpty())
-                .andExpect(jsonPath("$.vacinas[*].observacao")
-                        .value(org.hamcrest.Matchers.everyItem(org.hamcrest.Matchers.is(aviso))));
+    void baseNaoTrazEstoqueDeVacina() throws Exception {
+        mvc.perform(get("/v1/unidades?vacina=4")).andExpect(status().isOk())
+                .andExpect(jsonPath("$.unidades.length()").value(131))
+                .andExpect(jsonPath("$.unidades[*].disponibilidadeVacina")
+                        .value(org.hamcrest.Matchers.everyItem(org.hamcrest.Matchers.is("SEM_INFORMACAO"))));
+        mvc.perform(get("/v1/unidades/9")).andExpect(jsonPath("$.vacinas.length()").value(0));
     }
 
+    /** A API continua pronta para o estoque que a Prefeitura vier a informar (RF13). */
     @Test
-    void bcgSimuladaSoNaSalaDeReferenciaENaMaternidade() throws Exception {
-        mvc.perform(get("/v1/unidades?vacina=1&somenteDisponiveis=true"))
-                .andExpect(jsonPath("$.unidades[*].id").value(org.hamcrest.Matchers.contains(5, 12)));
-    }
-
-    @Test
-    void unidadesSomenteDisponiveisERegistrosFiltradosPorVacina() throws Exception {
+    @org.springframework.transaction.annotation.Transactional
+    void estoqueInformadoChegaNaApi() throws Exception {
+        jdbc.update("INSERT INTO unidade_vacina (id_unidade, id_vacina, disponibilidade, observacao, data_atualizacao) "
+                + "VALUES (9, 4, 'DISPONIVEL', 'Informado pela unidade.', '2026-11-20 08:00:00')");
         mvc.perform(get("/v1/unidades?vacina=4&somenteDisponiveis=true&lat=-8.12&lng=-34.93"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.unidades[*].disponibilidadeVacina").value(org.hamcrest.Matchers.everyItem(org.hamcrest.Matchers.is("DISPONIVEL"))))
+                .andExpect(jsonPath("$.unidades[*].id").value(org.hamcrest.Matchers.contains(9)))
+                .andExpect(jsonPath("$.unidades[0].observacaoDisponibilidade").value("Informado pela unidade."))
                 .andExpect(jsonPath("$.unidades[0].telefone").isNotEmpty())
                 .andExpect(jsonPath("$.unidades[0].horarioFuncionamento").isNotEmpty());
+        mvc.perform(get("/v1/unidades/9")).andExpect(jsonPath("$.vacinas[0].disponibilidade").value("DISPONIVEL"));
+    }
+
+    @Test
+    void registrosFiltradosPorVacina() throws Exception {
         mvc.perform(comToken(get("/v1/pessoas/5/registros?vacina=5"), 4))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.registros.length()").value(1))
                 .andExpect(jsonPath("$.registros[0].vacina.id").value(5));
+    }
+
+    @Test
+    void soVacinaComDoseRegistradaTemComprovante() throws Exception {
+        mvc.perform(comToken(get("/v1/pessoas/5/situacao-vacinal"), 4)).andExpect(status().isOk())
+                .andExpect(jsonPath("$.vacinas[?(@.vacina.id == 5)].temComprovante")
+                        .value(org.hamcrest.Matchers.contains(true)))
+                .andExpect(jsonPath("$.vacinas[?(@.vacina.id == 7)].temComprovante")
+                        .value(org.hamcrest.Matchers.contains(false)));
+    }
+
+    @Test
+    void comprovanteTrazSoAsDosesDaVacina() throws Exception {
+        String caminho = "/v1/pessoas/5/vacinas/5/comprovante.pdf";
+        byte[] pdf = mvc.perform(comToken(get(caminho), 4))
+                .andExpect(status().isOk())
+                .andExpect(content().contentType("application/pdf"))
+                .andExpect(header().string("Content-Disposition",
+                        "attachment; filename=\"comprovante-vacina-5-5.pdf\""))
+                .andExpect(header().string("Cache-Control", "no-store"))
+                .andReturn().getResponse().getContentAsByteArray();
+        String texto = textoDoPdf(pdf);
+        Pessoa p = pessoas.findById(5).orElseThrow();
+        assertThat(texto).contains("Comprovante de vacina", "Rotavírus", p.getNome(), "Meu SUS Digital", "sintéticos")
+                .doesNotContain("BCG", "Penta");
+        assertThat(texto).doesNotContainPattern("\\b(CPF|CNS|CID)\\b");
+        // Sem dose registrada não há comprovante
+        mvc.perform(comToken(get("/v1/pessoas/5/vacinas/7/comprovante.pdf"), 4)).andExpect(status().isNotFound());
+        // Mesmas travas da carteira: login gov.br, vínculo e token
+        mvc.perform(comTokenEmail(get(caminho), 4)).andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.type").value("/problemas/login-gov-br-necessario"));
+        mvc.perform(comToken(get("/v1/pessoas/48/vacinas/5/comprovante.pdf"), 4)).andExpect(status().isForbidden());
+        mvc.perform(get(caminho)).andExpect(status().isUnauthorized());
     }
 
     @Test

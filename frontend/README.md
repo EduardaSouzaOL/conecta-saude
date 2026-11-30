@@ -66,8 +66,8 @@ npm run e2e             # Playwright em tela de Pixel 7 e iPhone 13 + axe (WCAG 
 | `#/vacinas?aba=atrasadas` | Minha vacinação, com as abas Atrasada, Já posso tomar, Em dia e Próximas |
 | `#/vacinas/:idPessoa/:idVacina?dose=:idDose` | Detalhe da vacina: linha do tempo, registros e onde tomar |
 | `#/historico` | Histórico de vacinas (RF04) |
-| `#/mapa?vacina=:id` | Onde vacinar: mapa, filtro por vacina, "perto de mim" |
-| `#/unidades/:id` | Unidade: endereço, telefone, vacinas disponíveis, caminho |
+| `#/mapa` | Onde vacinar: mapa com todas as unidades, "perto de mim", posto selecionado e lista |
+| `#/unidades/:id` | Unidade: endereço, telefone, horário, caminho |
 | `#/lembretes` | Lembretes no app (D20) |
 | `#/atualizar-caderneta` | Como atualizar a caderneta (RF08) |
 | `#/ouvidoria` | Canais da ouvidoria (RF23, aberta a todos, D27) |
@@ -79,13 +79,15 @@ npm run e2e             # Playwright em tela de Pixel 7 e iPhone 13 + axe (WCAG 
   Minha vacinação e no detalhe da vacina.
 - Abas, resumo e "Etapa X de Y" vêm por vacina da API (`vacinas`, `resumoVacinas`). Prazo encerrado
   aparece à parte, só como "converse na unidade".
-- `orientacoes` aparecem junto da dose. A ressalva da disponibilidade (`observacao`,
-  `observacaoDisponibilidade`) aparece junto dela.
+- `orientacoes` aparecem junto da dose.
+- Estoque por unidade não aparece (D28): não há fonte real. Os campos de disponibilidade seguem na API.
+- "Ver documentos" baixa o comprovante em PDF das doses registradas daquela vacina (só gov.br, D28).
 - Nada de dado de saúde no aparelho: sem localStorage; pessoa escolhida e lembretes vistos ficam só
   em memória (RNF04).
 
 ## Fora do escopo do MVP
 
 - **Onde vacinar filtrado por vacina (SCR-07 do documento de design):** fora do escopo. Os botões
-  "Veja onde tomar essa vacina" (desabilitado em Próximas) e "Onde vacinar" abrem o mapa geral, estático, com todas as unidades
+  "Veja onde tomar essa vacina" (desabilitado em Próximas) e "Onde vacinar" abrem o mapa geral, com todas as unidades
   (vacina é porta aberta, RF12). Não há estoque em tempo real para filtrar postos por vacina.
+- **Agrupar pinos:** os postos não são agrupados; de longe são pontos, de perto viram pinos (D28).

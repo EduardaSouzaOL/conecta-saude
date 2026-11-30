@@ -5,11 +5,12 @@ import { DataPrevista } from './DataPrevista';
 import { Etapas } from './Etapas';
 import { IconeSeta } from './Icones';
 import { Orientacoes } from './Orientacoes';
+import { VerDocumentos } from './VerDocumentos';
 
 /**
  * Cartão da vacina (protótipo "Minha Vacinação"): nome e seta, data prevista (se atrasada), frase
  * da situação, etapas do esquema (ou a periodicidade), "Veja onde tomar essa vacina" (desabilitado
- * em Próximas), "Ver detalhes" e "Ver documentos".
+ * em Próximas), "Ver detalhes" e "Ver documentos" (o comprovante em PDF).
  */
 export function CartaoVacina({ idPessoa, vacina: v }: { idPessoa: number; vacina: VacinaSituacao }) {
   const detalhe = `/vacinas/${idPessoa}/${v.vacina.id}`;
@@ -31,10 +32,7 @@ export function CartaoVacina({ idPessoa, vacina: v }: { idPessoa: number; vacina
       <Link to={detalhe} className="botao botao-contorno">
         Ver detalhes
       </Link>
-      {/* sem ação: o comprovante por vacina ainda não existe (D27) */}
-      <button type="button" className="botao botao-contorno" disabled>
-        Ver documentos
-      </button>
+      <VerDocumentos idPessoa={idPessoa} vacina={v} />
     </article>
   );
 }

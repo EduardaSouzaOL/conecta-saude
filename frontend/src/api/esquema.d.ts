@@ -203,7 +203,8 @@ export interface paths {
          * @description Lista as unidades com sala de vacina (RF10). Com `vacina`, cada unidade traz a
          *     disponibilidade daquela vacina (RF13). Com `lat` e `lng`, traz a distância e ordena da
          *     mais próxima para a mais distante. Vacina é porta aberta (RF12, RN04): unidades sem a
-         *     vacina disponível continuam na lista, com a disponibilidade indicada.
+         *     vacina disponível continuam na lista, com a disponibilidade indicada. Enquanto a Prefeitura não
+         *     informar o estoque, vem `SEM_INFORMACAO`: a base sintética não inventa estoque (D28).
          */
         get: operations["listarUnidades"];
         put?: never;
@@ -224,7 +225,7 @@ export interface paths {
         /**
          * Detalhe da unidade
          * @description Nome, endereço, telefone, horário, sala de vacina e as vacinas com a disponibilidade
-         *     informada pela Prefeitura (RF11, RF15).
+         *     informada pela Prefeitura (RF11, RF15). Sem informação da Prefeitura, `vacinas` vem vazia (D28).
          */
         get: operations["obterUnidade"];
         put?: never;
@@ -303,6 +304,28 @@ export interface paths {
          *     - Nada é gravado: o PDF não fica guardado no servidor (somente leitura, RNF05).
          */
         get: operations["baixarCarteiraPdf"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/pessoas/{idPessoa}/vacinas/{idVacina}/comprovante.pdf": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Comprovante de uma vacina em PDF (só com login gov.br)
+         * @description Gera na hora um PDF só com as doses registradas daquela vacina (D28), com os mesmos campos,
+         *     avisos e travas da carteira em PDF: login gov.br, vínculo com a pessoa, sem CPF, CNS, CID ou
+         *     dado do profissional, e a ressalva de que **não substitui o documento oficial**. Nada é gravado.
+         */
+        get: operations["baixarComprovanteVacina"];
         put?: never;
         post?: never;
         delete?: never;
@@ -417,7 +440,7 @@ export interface components {
         MetodoLogin: "GOV_BR" | "EMAIL" | "OUTRO";
         /** @description O que a pessoa logada pode usar, conforme o método de login (D22) */
         Recursos: {
-            /** @description `true` só com login gov.br: pode baixar `GET /v1/pessoas/{idPessoa}/carteira.pdf` */
+            /** @description `true` só com login gov.br: pode baixar a carteira em PDF e o comprovante de uma vacina */
             carteiraPdf: boolean;
         };
         ListaPessoasDemo: {
@@ -697,6 +720,8 @@ export interface components {
             proximaDataDisponivel: string | null;
             /** @description `true` em `ATRASADA` (`AINDA_POSSO_TOMAR`) e `PODE_TOMAR`; `false` em `EM_DIA`, `PROXIMAS` e `PRAZO_ENCERRADO`. */
             podeVerOndeTomar: boolean;
+            /** @description `true` quando há dose registrada desta vacina, e portanto comprovante a baixar. */
+            temComprovante: boolean;
         };
         /** @description Contadores por vacina para o painel-resumo (`RULE-03`). Não conta vacinas em `PRAZO_ENCERRADO` (D19/IN-2026). */
         ResumoVacinas: {
@@ -1549,6 +1574,60 @@ export interface operations {
                 };
             };
             404: components["responses"]["NaoEncontrado"];
+        };
+    };
+    baixarComprovanteVacina: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description Id da pessoa (a logada ou um dependente vinculado a ela)
+                 * @example 5
+                 */
+                idPessoa: components["parameters"]["IdPessoa"];
+                /** @example 5 */
+                idVacina: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Comprovante em PDF */
+            200: {
+                headers: {
+                    /** @description `attachment; filename="comprovante-vacina-{idPessoa}-{idVacina}.pdf"` */
+                    "Content-Disposition"?: string;
+                    /** @description `no-store` (documento com dado de saúde) */
+                    "Cache-Control"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": string;
+                };
+            };
+            401: components["responses"]["NaoAutenticado"];
+            /**
+             * @description Sem login gov.br (`/problemas/login-gov-br-necessario`) ou sem acesso à pessoa pedida
+             *     (`about:blank`). O teste de login vem primeiro.
+             */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
+            /** @description Pessoa ou vacina inexistente, ou nenhuma dose registrada dessa vacina */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problema"];
+                };
+            };
         };
     };
     listarPessoasDemo: {

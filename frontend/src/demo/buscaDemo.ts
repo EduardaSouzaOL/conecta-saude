@@ -8,7 +8,8 @@ import type { Eu, ListaUnidades } from '../api/tipos';
  */
 const respostas = (dados as unknown as { respostas: Record<string, unknown> }).respostas;
 
-const SO_GOV_BR = /^\/v1\/pessoas\/\d+\/carteira\.pdf$/;
+// carteira e comprovante: os PDFs, que na API pedem login gov.br
+const SO_GOV_BR = /^\/v1\/pessoas\/\d+\/(carteira|vacinas\/\d+\/comprovante)\.pdf$/;
 
 function json(corpo: unknown, status = 200): Response {
   const problema = status >= 400;
@@ -68,7 +69,7 @@ export async function buscaDemo(req: Request): Promise<Response> {
   const chave = caminho + (params.length ? '?' + new URLSearchParams(params).toString() : '');
   const corpo = respostas[chave];
   if (corpo === undefined) return json({ title: 'Não encontrado', status: 404 }, 404);
-  if (caminho.endsWith('/carteira.pdf')) return pdf(corpo as string);
+  if (SO_GOV_BR.test(caminho)) return pdf(corpo as string);
 
   if (caminho === '/v1/unidades' && comPonto) {
     const lista = structuredClone(corpo) as ListaUnidades;

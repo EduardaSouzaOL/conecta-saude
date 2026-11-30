@@ -22,7 +22,6 @@
 - [ ] Ajuste ainda sugerido no schema: horário de funcionamento da sala de vacina (o tratamento de registros sem de-para já entrou; ver [05](05-modelo-de-dados.md)).
 
 ### Alinhamento com a SESAU / Emprel
-- [ ] Fazer o comprovante de vacina que o botão "Ver documentos" vai abrir (D27); hoje o botão está desativado.
 - [ ] Receber o desenho da data prevista na vacina atrasada (a Duda pode adicionar no Figma) (D27).
 - [ ] Definir a folga para dose registrada antes do prazo (hoje 1 dia; a Duda não sabe) (D27).
 - [x] ~~Pedir à SESAU a regra de entrada / de-para das vacinas~~: encontrada nas planilhas oficiais do PNI (Regras de entrada de dados 4, 04/09/2026) e já aplicada (ver [11](11-modelo-rnds-e-base-sintetica.md)).
