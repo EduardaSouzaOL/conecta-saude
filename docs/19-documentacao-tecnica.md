@@ -7,7 +7,7 @@
 - O repositório tem **o módulo inteiro funcionando com dados sintéticos**: banco no formato da RNDS, API Java que calcula a situação de cada dose, e o front web (que abre dentro do Conecta Recife) consumindo essa API.
 - A **leitura de FHIR já existe**: o backend lê `Immunization` (o recurso FHIR que a RNDS usa para vacina aplicada) com HAPI FHIR, valida e converte para o mesmo registro que a regra usa. Hoje isso roda a partir de uma pasta de arquivos JSON.
 - A troca para a fonte real está isolada em **um ponto do código** (`FonteRegistrosVacinacao`). Ligar na RNDS (ou na iPES) é escrever uma classe nova que busca os `Immunization` na rede e reaproveita o conversor que já existe. A regra, a API e o front não mudam.
-- O que trava não é código: é **acesso**. A RNDS exige credenciamento no DATASUS, certificado ICP-Brasil e homologação. E **não confirmamos** que a RNDS ofereça a um app municipal uma consulta do histórico vacinal do cidadão (seção 5).
+- O que trava não é código: é **acesso**. A RNDS exige credenciamento no DATASUS, certificado ICP-Brasil e homologação. E **não confirmamos** que a RNDS ofereça a um app municipal uma consulta do histórico vacinal do cidadão (seção 6.2).
 - Demo pública (só dados sintéticos): <https://minha-vacinacao-recife.netlify.app>.
 
 ## 2. Como está funcionando
@@ -78,7 +78,7 @@ Tudo em `backend/src/main/java/.../fonte/`:
 |---|---|
 | `FonteRegistrosVacinacao` | Interface com um método só: `buscarPorPessoa(cpf ou cns)`. É **a única porta de entrada** dos registros; a regra não sabe de onde eles vêm |
 | `ConversorImmunization` | Lê o JSON de um `Immunization` (perfil RIA rotina) com HAPI FHIR e converte em `RegistroVacinacao`: vacina (`BRImunobiologico`), dose (`doseNumber`), estratégia (extensão `BREstrategiaVacinacao`), data, lote, fabricante, via, local, transcrição (`primarySource`). **Não lê** profissional nem CID (RNF04) |
-| `ValidadorImmunization` | Valida o recurso contra o **FHIR R4 base**. Os perfis da RNDS ainda não estão carregados (seção 4) |
+| `ValidadorImmunization` | Valida o recurso contra o **FHIR R4 base**. Os perfis da RNDS ainda não estão carregados (seção 5) |
 | `FonteFhirLocal` | Lê uma pasta com um `Immunization` por arquivo. Arquivo inválido impede a API de subir, porque um registro ignorado viraria dose "faltando". Só entram registros `completed` |
 | `FonteBancoSintetico` | Padrão: lê o espelho `registro_vacinacao` |
 
@@ -152,4 +152,4 @@ Fonte: [guia da RNDS](https://rnds-guia.saude.gov.br/) (páginas [passo a passo]
 | Não existir consulta de histórico para app municipal na RNDS | Não há fonte real | Perguntar pela iPES primeiro; espelho via SESAU como plano B |
 | Autorização demorada (na Covid, demorou) | Piloto continua com dados sintéticos | A base sintética já está no formato da RNDS (D13) |
 | Perfis da RNDS diferentes dos nossos exemplos | Registros reais rejeitados na subida | Validar com os perfis oficiais antes (seção 5, passo 1) |
-| Registro sem de-para (vacina/dose fora do calendário) | Dose não aparece no lugar certo | Já previsto: fica com `id_dose_esquema = NULL`; falta definir como mostrar ([duvidas](duvidas-alinhamento-cop.md)) |
+| Registro sem de-para (vacina/dose fora do calendário) | Dose não aparece no lugar certo | Já previsto: fica com `id_dose_esquema = NULL`; falta definir como mostrar ([dúvidas](duvidas-alinhamento-cop.md)) |
