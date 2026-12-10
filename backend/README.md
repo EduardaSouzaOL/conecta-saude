@@ -23,6 +23,12 @@ MINHA_VACINACAO_FONTE=fhir MINHA_VACINACAO_FHIR_PASTA=../docs/banco-de-dados/sin
 
 Pessoas, calendário e unidades continuam vindo do banco; o paciente é achado pelo CPF ou CNS. A pasta é lida na subida e um arquivo inválido impede a aplicação de subir. Só entram registros `completed`. O conversor ainda não lê o estabelecimento (CNES), então esses registros ficam sem unidade.
 
+**Teste da troca de fonte** (docs/20): `servico/FonteFhirNaAplicacaoTest.java` sobe a aplicação com cada fonte e roda o mesmo teste nas duas. Na pessoa 26, a dose de 09/10/2021, lote SIMRZ4010, aparece igual no histórico e no PDF.
+
+```bash
+./mvnw "-Dtest=FonteBancoNaAplicacaoTest,FonteFhirNaAplicacaoTest" test   # Tests run: 4, Failures: 0
+```
+
 ## Login no perfil dev
 
 Enquanto o SSO do Conecta não existe, os perfis `dev` e `test` aceitam um **token falso** que diz qual pessoa sintética está logada:

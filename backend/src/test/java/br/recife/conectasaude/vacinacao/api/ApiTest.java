@@ -10,6 +10,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import br.recife.conectasaude.vacinacao.BancoDeTeste;
+import br.recife.conectasaude.vacinacao.TextoPdf;
 import br.recife.conectasaude.vacinacao.dados.Pessoa;
 import br.recife.conectasaude.vacinacao.dados.PessoaRepository;
 import org.junit.jupiter.api.Test;
@@ -150,7 +151,7 @@ class ApiTest extends BancoDeTeste {
                         "attachment; filename=\"comprovante-vacina-5-5.pdf\""))
                 .andExpect(header().string("Cache-Control", "no-store"))
                 .andReturn().getResponse().getContentAsByteArray();
-        String texto = textoDoPdf(pdf);
+        String texto = TextoPdf.de(pdf);
         Pessoa p = pessoas.findById(5).orElseThrow();
         assertThat(texto).contains("Comprovante de vacina", "Rotavírus", p.getNome(), "Meu SUS Digital", "sintéticos")
                 .doesNotContain("BCG", "Penta");
@@ -293,7 +294,7 @@ class ApiTest extends BancoDeTeste {
                             "attachment; filename=\"carteira-vacinacao-" + id + ".pdf\""))
                     .andExpect(header().string("Cache-Control", "no-store"))
                     .andReturn().getResponse().getContentAsByteArray();
-            String texto = textoDoPdf(pdf);
+            String texto = TextoPdf.de(pdf);
             Pessoa p = pessoas.findById(id).orElseThrow();
             assertThat(texto).contains("Carteira de vacinação", p.getNome(), "Meu SUS Digital", "sintéticos");
             if (p.getCpf() != null) {
@@ -312,7 +313,7 @@ class ApiTest extends BancoDeTeste {
 
     @Test
     void carteiraPdfTrazAsDosesRegistradas() throws Exception {
-        String texto = textoDoPdf(mvc.perform(comToken(get("/v1/pessoas/5/carteira.pdf"), 4))
+        String texto = TextoPdf.de(mvc.perform(comToken(get("/v1/pessoas/5/carteira.pdf"), 4))
                 .andExpect(status().isOk()).andReturn().getResponse().getContentAsByteArray());
         String registros = mvc.perform(comToken(get("/v1/pessoas/5/registros"), 4))
                 .andReturn().getResponse().getContentAsString();
@@ -325,13 +326,6 @@ class ApiTest extends BancoDeTeste {
             if (!r.path("lote").isNull()) {
                 assertThat(texto).contains(r.path("lote").asText());
             }
-        }
-    }
-
-    static String textoDoPdf(byte[] pdf) throws java.io.IOException {
-        assertThat(new String(pdf, 0, 5, java.nio.charset.StandardCharsets.US_ASCII)).isEqualTo("%PDF-");
-        try (org.apache.pdfbox.pdmodel.PDDocument doc = org.apache.pdfbox.Loader.loadPDF(pdf)) {
-            return new org.apache.pdfbox.text.PDFTextStripper().getText(doc);
         }
     }
 
