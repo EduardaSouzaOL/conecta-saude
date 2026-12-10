@@ -11,6 +11,7 @@
     "preview": "vite preview",
     "gerar:tipos": "openapi-typescript ../contrato/openapi.yaml -o src/api/esquema.d.ts",
     "gerar:demo": "node scripts/capturar-demo.mjs",
+    "capturar:telas": "node scripts/capturar-telas.mjs",
     "typecheck": "tsc -b",
     "lint": "eslint .",
     "test": "vitest run",

@@ -50,6 +50,10 @@ npm run build:demo
 npm run e2e             # Playwright em tela de Pixel 7 e iPhone 13 + axe (WCAG 2 AA)
 ```
 
+Screenshots de todas as telas e um screencast navegando (iPhone 13), a partir do build de demonstração:
+`npm run build:demo`, `npx vite preview --mode demo --port 4173` e `npm run capturar:telas`. Saída em
+`capturas/` (fora do git; mude com `SAIDA=...`): `png/` e `screencast.webm`.
+
 ## Dados da demonstração
 
 `src/demo/dados.json` vem da API rodando no perfil dev (base sintética, data de referência

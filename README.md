@@ -24,7 +24,7 @@ Hoje o cidadão não tem um jeito simples de saber quais vacinas já tomou e qua
 
 ```
 App Conecta Recife
-  └─ webview: módulo web "Minha vacinação" (React + TypeScript)   ← frontend (a fazer)
+  └─ webview: módulo web "Minha vacinação" (React + TypeScript)   ← frontend/
         │  HTTPS + token do Conecta (SSO)
         ▼
   API REST "Minha vacinação" (Spring Boot)  ←  contrato/openapi.yaml
@@ -39,7 +39,7 @@ Detalhes em [docs/14](docs/14-integracao-conecta-recife.md) e [docs/15](docs/15-
 
 - **Backend:** Java 21, Spring Boot 3.5.16 (web, Data JPA), Flyway, MySQL 8, HAPI FHIR 8.12.1 (R4)
 - **Testes:** JUnit 5, Testcontainers (MySQL 8.4), validação do contrato com json-schema-validator
-- **Frontend (decidido, D12):** React + TypeScript + Vite
+- **Frontend:** React 19 + TypeScript + Vite, TanStack Query, Leaflet; testes com Vitest e Playwright + axe ([frontend/README.md](frontend/README.md))
 
 ## Estrutura de pastas
 
@@ -48,6 +48,7 @@ Detalhes em [docs/14](docs/14-integracao-conecta-recife.md) e [docs/15](docs/15-
 ├── backend/              microsserviço Spring Boot (código, migrações, testes)
 │   ├── scripts/          atualizar_migracoes.py: gera as migrações a partir de docs/banco-de-dados
 │   └── src/
+├── frontend/             módulo web "Minha vacinação" (React + TypeScript), com modo demonstração sem backend
 ├── contrato/
 │   └── openapi.yaml      contrato da API (fonte de verdade para backend e frontend)
 ├── docs/                 documentação do projeto (comece por docs/README.md)
@@ -56,8 +57,6 @@ Detalhes em [docs/14](docs/14-integracao-conecta-recife.md) e [docs/15](docs/15-
 ├── docker-compose.yml    MySQL de desenvolvimento
 └── .env.example          modelo das variáveis do banco
 ```
-
-A pasta `frontend/` ainda não existe: veja [Status e próximos passos](#status-e-próximos-passos).
 
 ## Como rodar
 
@@ -110,6 +109,7 @@ cd backend
 - Com o **Docker rodando**, os testes de banco sobem um MySQL 8.4 com Testcontainers.
 - Sem Docker, dá para apontar para um MySQL **vazio**: `TESTE_DB_URL=jdbc:mysql://127.0.0.1:3306/banco_vazio TESTE_DB_USER=... TESTE_DB_PASSWORD=... ./mvnw test`.
 - Sem nenhum dos dois, os testes de banco são pulados.
+- Teste de troca de fonte (banco × FHIR R4, mesma caderneta pelos mesmos endpoints): `./mvnw "-Dtest=FonteBancoNaAplicacaoTest,FonteFhirNaAplicacaoTest" test`. Detalhes em [docs/20](docs/20-teste-troca-de-fonte.md).
 
 ### Lint do contrato
 
@@ -170,10 +170,11 @@ A implementação usa 5 agentes em [`.claude/agents/`](.claude/agents/). Cada um
 
 ## Status e próximos passos
 
-- ✅ **Backend e contrato prontos para o piloto:** 8 endpoints, regra oficial de situação vacinal e **71 testes passando**.
-- 🔜 **Frontend:** vai ser feito por outra pessoa da equipe. A pasta `frontend/` está vazia de propósito. O ponto de partida é o [contrato](contrato/openapi.yaml), com mocks a partir dos exemplos dele, e as instruções em [`.claude/agents/frontend-web.md`](.claude/agents/frontend-web.md).
+- ✅ **Backend e contrato prontos para o piloto:** 15 rotas (contrato 0.13.0), regra oficial de situação vacinal e **163 testes passando** (10/12/2026).
+- ✅ **Frontend:** todas as telas do cidadão, com modo demonstração publicado em <https://minha-vacinacao-recife.netlify.app> (só dados sintéticos).
+- ✅ **Leitura FHIR R4:** a fonte dos registros troca só pela configuração (banco ou `Immunization` em FHIR), provado por teste ([docs/20](docs/20-teste-troca-de-fonte.md)).
 - ⏳ **Pontos da regra a confirmar com a SESAU:** lista em [docs/16](docs/16-regra-situacao-vacinal.md).
-- ⏳ **Login real (SSO do Conecta)** e **acesso à RNDS:** dependem da Emprel e do Ministério da Saúde ([docs/09](docs/09-proximos-passos-e-pendencias.md)).
+- ⏳ **Login real (SSO do Conecta)** e **acesso à RNDS:** dependem da Emprel e do Ministério da Saúde. Caminho técnico e o que falta em [docs/19](docs/19-documentacao-tecnica.md).
 
 ## Documentação
 
@@ -186,6 +187,8 @@ Comece por [docs/README.md](docs/README.md). Os principais:
 - [14 · Integração com o Conecta Recife](docs/14-integracao-conecta-recife.md)
 - [15 · Agentes para implementação](docs/15-proposta-agentes-implementacao.md)
 - [16 · Regra de situação vacinal](docs/16-regra-situacao-vacinal.md)
+- [19 · Documentação técnica (FHIR e RNDS)](docs/19-documentacao-tecnica.md)
+- [20 · Teste de troca de fonte](docs/20-teste-troca-de-fonte.md)
 
 ## Privacidade (LGPD)
 

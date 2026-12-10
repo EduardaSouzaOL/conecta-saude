@@ -4,3 +4,4 @@ dist-demo
 playwright-report
 test-results
 *.tsbuildinfo
+capturas
